@@ -4268,6 +4268,38 @@
     ]
   },
   {
+    "id": "LRI",
+    "nombreCompleto": "Legislación y Relaciones Industriales",
+    "creditos": 6,
+    "creditosPorArea": [
+      {
+        "area": "creditosEnGO",
+        "creditos": 6
+      }
+    ],
+    "reglaHabilitacion": {
+      "tipo": "creditosMinimos",
+      "area": "Total",
+      "cantidad": 250
+    },
+    "semestre": "segundo",
+    "obligatoriaIngenieria1997": false,
+    "obligatoriaAnalista1997": false,
+    "obligatoriaIngenieria2025": false,
+    "esLibre": true,
+    "seDa": true,
+    "informacion": [
+      {
+        "nombre": "Eva",
+        "valor": "https://eva.fing.edu.uy/course/view.php?id=735"
+      },
+      {
+        "nombre": "Programa",
+        "valor": "https://www.fing.edu.uy/sites/default/files/2026-03/programa-legislacion-y-relaciones-industriales-2026.pdf"
+      }
+    ]
+  },
+  {
     "id": "PCIC",
     "nombreCompleto": "Políticas Científicas en Informática y Computación",
     "creditos": 3,

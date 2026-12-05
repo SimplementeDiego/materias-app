@@ -263,9 +263,12 @@ let firebaseAuth = null;
 let firebaseDb = null;
 let firebaseUsuario = null;
 let firebaseApi = {};
-let firebaseCargandoDatosRemotos = false;
+let firebaseBaseAcademica = null;
+let firebaseCola = Promise.resolve();
 let firebaseGuardadoProgramado = null;
 let importacionDatosEnCurso = false;
+let progresoInicializado = false;
+let leyendoOtraPestana = false;
 let firebaseDatosRemotosPendientes = null;
 let firebaseResolucionDatosPendiente = false;
 let localStorageBloqueado = false;
@@ -546,7 +549,6 @@ function toggleModoOscuro() {
   modoOscuro = toggle ? toggle.checked : !modoOscuro;
   aplicarModoOscuro();
   guardarLocalStorage(LocalStorageNombres.modoOscuro, JSON.stringify(modoOscuro));
-  programarGuardadoFirebase();
 }
 
 window.onclick = function (event) {
@@ -599,7 +601,6 @@ function toggleOpcionales() {
   mostrarBotonesDeMateriasQueCorresponda();
   mostrarSeccionesQueCorrespondan();
   guardarLocalStorage(LocalStorageNombres.seleccionOpcionales, JSON.stringify(seleccionOpcionales));
-  programarGuardadoFirebase();
 }
 
 function encontrarMateriaPorNombre(nombre) {
@@ -721,7 +722,6 @@ function seleccionarSemestre(idSemestre) {
   mostrarBotonesDeMateriasQueCorresponda();
   mostrarSeccionesQueCorrespondan();
   guardarLocalStorage(LocalStorageNombres.semestre, seleccionSemestre);
-  programarGuardadoFirebase();
 }
 
 function actualizarFiltroSemestre() {
@@ -734,7 +734,6 @@ function verMaterias() {
   mostrarVistaPlanificacion(false);
   mostrarVistaAvance(false);
   guardarLocalStorage(LocalStorageNombres.vistaSeleccionada, idBotonMaterias);
-  programarGuardadoFirebase();
   closeNavIfMobile();
 }
 
@@ -865,6 +864,7 @@ function leerLocalStorage(clave) {
 }
 
 function guardarLocalStorage(clave, valor) {
+  if (leyendoOtraPestana) return true;
   try {
     window.localStorage.setItem(clave, String(valor));
     return true;
@@ -995,7 +995,9 @@ function actualizarVistaCuentaFirebase(textoEstado = "", esError = false) {
   }
 
   if (firebaseUsuario) {
-    estado.textContent = textoEstado || `Sesión iniciada como ${firebaseUsuario.email}.`;
+    estado.textContent = textoEstado || (firebaseResolucionDatosPendiente
+      ? describirConflictoFirebase()
+      : `Sesión iniciada como ${firebaseUsuario.email}.`);
     form.style.display = "none";
     botonLogout.style.display = "block";
     return;
@@ -1026,10 +1028,79 @@ function datosStorageSonIguales(datosA, datosB) {
   return JSON.stringify(normalizarDatosStorage(datosA)) === JSON.stringify(normalizarDatosStorage(datosB));
 }
 
+// Firebase guarda la trayectoria académica. Los respaldos JSON conservan también la interfaz.
+function obtenerDatosAcademicos(datos) {
+  const listaOrdenada = (clave) => JSON.stringify([...obtenerCampoJsonImportado(datos, clave, [])].sort());
+  const periodos = obtenerCampoJsonImportado(datos, "planificacionSemestres", []).map(periodo => ({
+    semestre: periodo.semestre,
+    nombrePersonalizado: normalizarNombrePeriodoPlanificado(periodo.nombrePersonalizado),
+    materias: periodo.materias.map(materia => ({
+      nombre: obtenerNombreMateriaPlanificada(materia),
+      resultado: obtenerResultadoMateriaPlanificada(materia, periodo.semestre),
+    })),
+  }));
+  const ajustes = obtenerCampoJsonImportado(datos, "registros", []).map(({ area, creditos }) => ({ area, creditos }));
+  const sumas = new Map();
+  ajustes.forEach(({ area, creditos }) => sumas.set(area, (sumas.get(area) ?? 0) + creditos));
+  return {
+    materiasAprobadas: listaOrdenada("materiasAprobadas"),
+    materiasExoneradas: listaOrdenada("materiasExoneradas"),
+    planificacionSemestres: JSON.stringify(periodos),
+    planificacionUsaEstadoActual: JSON.stringify(obtenerCampoJsonImportado(datos, "planificacionUsaEstadoActual", true)),
+    planificacionExoneradasBase: listaOrdenada("planificacionExoneradasBase"),
+    MI: String(obtenerCampoBooleanoTextoImportado(datos, "MI")),
+    FC: String(obtenerCampoBooleanoTextoImportado(datos, "FC")),
+    registros: JSON.stringify(ajustes),
+    creditosPorArea: JSON.stringify([...sumas]),
+  };
+}
+
+function combinarConPreferenciasLocales(academicos, locales) {
+  const datos = { ...locales, ...academicos };
+  const periodosLocales = obtenerCampoJsonImportado(locales, "planificacionSemestres", []);
+  const periodos = JSON.parse(academicos.planificacionSemestres);
+  periodos.forEach((periodo, indice) => {
+    const anterior = periodosLocales[indice];
+    if (anterior?.semestre !== periodo.semestre) return;
+    for (const clave of ["abierto", "elegirMateriasAbierto", "mostrarOpcionales", "mostrarMateriasNoDictadas"]) {
+      if (typeof anterior[clave] === "boolean") periodo[clave] = anterior[clave];
+    }
+  });
+  datos.planificacionSemestres = JSON.stringify(periodos);
+  const indice = obtenerIndiceAvancePlanificacion(datos.avancePlanificacion);
+  if (indice !== null && indice >= periodos.length) datos.avancePlanificacion = AvancePlanificacion.ACTUAL;
+  return datos;
+}
+
+function accionSincronizacion(base, local, remoto) {
+  if (remoto === null) return "subir";
+  if (local === remoto) return "igual";
+  // En el primer ingreso, un dispositivo sin progreso puede adoptar la otra copia.
+  const referencia = base ?? JSON.stringify(obtenerDatosAcademicos({}));
+  if (local === referencia) return "bajar";
+  if (remoto === referencia) return "subir";
+  return "elegir";
+}
+
+function describirConflictoFirebase() {
+  const locales = obtenerDatosAcademicos(crearBackupLocalStorage().datos);
+  const grupos = [
+    ["las materias aprobadas o exoneradas", ["materiasAprobadas", "materiasExoneradas"]],
+    ["la planificación", ["planificacionSemestres", "planificacionExoneradasBase", "planificacionUsaEstadoActual"]],
+    ["los ajustes de créditos", ["registros"]],
+    ["la configuración del plan de estudios", ["FC", "MI"]],
+  ];
+  const diferencias = grupos.filter(([, claves]) => claves.some(clave => locales[clave] !== firebaseDatosRemotosPendientes[clave]));
+  const detalle = diferencias.map(([nombre]) => nombre).join(", ");
+  return detalle
+    ? `Tu dispositivo y tu cuenta tienen diferencias en ${detalle}. Elegí la copia que querés conservar.`
+    : "Elegí la copia que querés conservar.";
+}
+
 function mostrarDecisionDatosFirebase(datosRemotos) {
   firebaseDatosRemotosPendientes = datosRemotos;
   firebaseResolucionDatosPendiente = true;
-  actualizarVistaCuentaFirebase("Hay datos guardados en la base de datos. Elegí con cuáles querés continuar.");
+  actualizarVistaCuentaFirebase();
   openPopup(idPopupCuentaFirebase);
 }
 
@@ -1085,11 +1156,10 @@ async function inicializarFirebase() {
     firebaseApi = {
       createUserWithEmailAndPassword: authModule.createUserWithEmailAndPassword,
       doc: firestoreModule.doc,
-      getDoc: firestoreModule.getDoc,
+      runTransaction: firestoreModule.runTransaction,
       onAuthStateChanged: authModule.onAuthStateChanged,
       sendPasswordResetEmail: authModule.sendPasswordResetEmail,
       serverTimestamp: firestoreModule.serverTimestamp,
-      setDoc: firestoreModule.setDoc,
       signInWithEmailAndPassword: authModule.signInWithEmailAndPassword,
       signOut: authModule.signOut,
     };
@@ -1107,39 +1177,13 @@ async function inicializarFirebase() {
 }
 
 async function manejarCambioSesionFirebase(usuario) {
+  clearTimeout(firebaseGuardadoProgramado);
   firebaseUsuario = usuario;
+  firebaseDatosRemotosPendientes = null;
+  firebaseResolucionDatosPendiente = false;
+  firebaseBaseAcademica = usuario ? leerJsonLocalStorage("firebaseUltimaCopia", null) : null;
   actualizarVistaCuentaFirebase();
-
-  if (!usuario) {
-    firebaseDatosRemotosPendientes = null;
-    firebaseResolucionDatosPendiente = false;
-    actualizarVistaCuentaFirebase();
-    return;
-  }
-  if (!firebaseDb || !firebaseApi.getDoc) return;
-
-  firebaseCargandoDatosRemotos = true;
-  try {
-    const referencia = firebaseApi.doc(firebaseDb, FirebaseConfig.coleccionUsuarios, usuario.uid);
-    const snapshot = await firebaseApi.getDoc(referencia);
-    const datosRemotos = snapshot.exists() ? obtenerDatosImportados(snapshot.data()?.datos) : null;
-
-    if (datosRemotos && datosImportadosTieneClavesReconocidas(datosRemotos)) {
-      if (datosStorageSonIguales(datosRemotos, crearBackupLocalStorage().datos)) {
-        actualizarVistaCuentaFirebase(`Sesión iniciada como ${usuario.email}. Datos sincronizados.`);
-      } else {
-        mostrarDecisionDatosFirebase(datosRemotos);
-      }
-    } else {
-      await guardarDatosFirebase(true);
-      actualizarVistaCuentaFirebase(`Sesión iniciada como ${usuario.email}. Datos locales guardados.`);
-    }
-  } catch (error) {
-    console.error("No se pudieron sincronizar los datos de Firebase", error);
-    actualizarVistaCuentaFirebase(obtenerMensajeErrorConDetalle("No se pudieron sincronizar los datos de Firebase.", error), true);
-  } finally {
-    firebaseCargandoDatosRemotos = false;
-  }
+  if (usuario) await solicitarSincronizacionFirebase("consultar");
 }
 
 function abrirCuentaFirebase() {
@@ -1234,8 +1278,9 @@ async function cerrarSesionFirebase() {
   if (!inicializado || !firebaseAuth) return;
 
   try {
-    firebaseDatosRemotosPendientes = null;
-    firebaseResolucionDatosPendiente = false;
+    // Confirma las ediciones recientes antes de cerrar la sesión y cancelar su guardado diferido.
+    clearTimeout(firebaseGuardadoProgramado);
+    await solicitarSincronizacionFirebase("guardar");
     await firebaseApi.signOut(firebaseAuth);
     firebaseUsuario = null;
     actualizarVistaCuentaFirebase("Sesión cerrada.");
@@ -1245,86 +1290,115 @@ async function cerrarSesionFirebase() {
   }
 }
 
-async function usarDatosLocalesFirebase() {
-  const datosRemotosPendientes = firebaseDatosRemotosPendientes;
-  firebaseDatosRemotosPendientes = null;
-  firebaseResolucionDatosPendiente = false;
-  actualizarVistaCuentaFirebase(`Sesión iniciada como ${firebaseUsuario.email}. Guardando datos locales...`);
-
-  try {
-    await guardarDatosFirebase(true);
-    actualizarVistaCuentaFirebase(`Sesión iniciada como ${firebaseUsuario.email}. Datos locales guardados.`);
-  } catch (error) {
-    firebaseDatosRemotosPendientes = datosRemotosPendientes;
-    firebaseResolucionDatosPendiente = true;
-    console.error("No se pudieron guardar los datos locales en Firebase", error);
-    actualizarVistaCuentaFirebase(obtenerMensajeErrorConDetalle("No se pudieron guardar los datos locales en Firebase.", error), true);
-  }
+function usarDatosLocalesFirebase() {
+  return solicitarSincronizacionFirebase("local");
 }
 
-async function usarDatosRemotosFirebase() {
-  const datosRemotos = firebaseDatosRemotosPendientes;
-  if (!datosRemotos) return;
+function usarDatosRemotosFirebase() {
+  return solicitarSincronizacionFirebase("remoto");
+}
 
-  firebaseDatosRemotosPendientes = null;
-  firebaseResolucionDatosPendiente = false;
-  firebaseCargandoDatosRemotos = true;
+async function sincronizarDatosFirebase(usuario, motivo) {
+  if (usuario !== firebaseUsuario || !firebaseDb || importacionDatosEnCurso) return;
+  const esEleccion = motivo === "local" || motivo === "remoto";
+  if (esEleccion !== firebaseResolucionDatosPendiente) return;
 
-  try {
-    validarDatosImportados(datosRemotos);
-    await reemplazarEstadoConDatosImportados(datosRemotos);
-    firebaseCargandoDatosRemotos = false;
-    try {
-      await guardarDatosFirebase(true);
-      actualizarVistaCuentaFirebase(`Sesión iniciada como ${firebaseUsuario.email}. Datos de la base cargados y sincronizados.`);
-    } catch (error) {
-      console.error("No se pudieron sincronizar los datos normalizados de Firebase", error);
-      actualizarVistaCuentaFirebase(obtenerMensajeErrorConDetalle("Datos de la base cargados, pero no se pudieron sincronizar los datos normalizados.", error), true);
+  const locales = obtenerDatosAcademicos(crearBackupLocalStorage().datos);
+  if (localStorageBloqueado) throw crearErrorLocalStorageBloqueado();
+  const firmaLocal = JSON.stringify(locales);
+  const mismaCuenta = firebaseBaseAcademica?.uid === usuario.uid;
+  const base = mismaCuenta ? firebaseBaseAcademica.firma : null;
+  if (motivo === "guardar" && firmaLocal === base) return;
+  const referencia = firebaseApi.doc(firebaseDb, FirebaseConfig.coleccionUsuarios, usuario.uid);
+  const resultado = await firebaseApi.runTransaction(firebaseDb, async transaccion => {
+    const snapshot = await transaccion.get(referencia);
+    if (usuario !== firebaseUsuario || importacionDatosEnCurso) return null;
+    // En un dispositivo compartido, elegí la copia antes de pasar datos de una cuenta a otra.
+    const cambioDeCuenta = firebaseBaseAcademica && !mismaCuenta;
+    let remotos = cambioDeCuenta || esEleccion ? obtenerDatosAcademicos({}) : null;
+    if (snapshot.exists()) {
+      const guardados = obtenerDatosImportados(snapshot.data().datos);
+      if (!guardados || !datosImportadosTieneClavesReconocidas(guardados)) {
+        throw new Error("La cuenta contiene un respaldo con un formato desconocido.");
+      }
+      remotos = obtenerDatosAcademicos(guardados);
     }
-  } catch (error) {
-    firebaseDatosRemotosPendientes = datosRemotos;
-    firebaseResolucionDatosPendiente = true;
-    console.error("No se pudieron cargar los datos de Firebase", error);
-    actualizarVistaCuentaFirebase(obtenerMensajeErrorConDetalle("No se pudieron cargar los datos de la base.", error), true);
-  } finally {
-    firebaseCargandoDatosRemotos = false;
+    const firmaRemota = remotos && JSON.stringify(remotos);
+    let accion = accionSincronizacion(base, firmaLocal, firmaRemota);
+    if (cambioDeCuenta && accion === "subir") accion = "elegir";
+    if (esEleccion && accion !== "igual") {
+      accion = motivo === "local" ? "subir" : "bajar";
+      if (firmaRemota !== JSON.stringify(firebaseDatosRemotosPendientes)) accion = "elegir";
+    }
+    if (accion === "subir") {
+      transaccion.set(referencia, {
+        aplicacion: "materias-app",
+        version: 1,
+        datos: locales,
+        actualizadoEn: firebaseApi.serverTimestamp(),
+      }, { mergeFields: ["aplicacion", "version", "datos", "actualizadoEn"] });
+    }
+    return { accion, remotos };
+  });
+  if (!resultado || usuario !== firebaseUsuario) return;
+  const { accion, remotos } = resultado;
+  if (accion === "elegir" || accion === "bajar") {
+    // La lectura pudo tardar mientras el estudiante modificaba su progreso.
+    const actuales = crearBackupLocalStorage().datos;
+    if (localStorageBloqueado) throw crearErrorLocalStorageBloqueado();
+    const firmaActual = JSON.stringify(obtenerDatosAcademicos(actuales));
+    if (firmaActual !== JSON.stringify(remotos)) {
+      if (accion === "elegir" || firmaActual !== firmaLocal) {
+        mostrarDecisionDatosFirebase(remotos);
+        return;
+      }
+      const datos = combinarConPreferenciasLocales(remotos, actuales);
+      validarDatosImportados(datos);
+      await reemplazarEstadoConDatosImportados(datos);
+      if (usuario !== firebaseUsuario) return;
+    }
   }
+  firebaseDatosRemotosPendientes = null;
+  firebaseResolucionDatosPendiente = false;
+  firebaseBaseAcademica = { uid: usuario.uid, firma: accion === "subir" ? firmaLocal : JSON.stringify(remotos) };
+  guardarLocalStorage("firebaseUltimaCopia", JSON.stringify(firebaseBaseAcademica));
+  actualizarVistaCuentaFirebase(`Sesión iniciada como ${usuario.email}. Datos sincronizados.`);
+  // Incluye cambios realizados mientras la escritura esperaba la confirmación del servidor.
+  programarGuardadoFirebase();
 }
 
-async function guardarDatosFirebase(forzar = false) {
-  if (importacionDatosEnCurso) {
-    throw new Error("No se pueden guardar datos en Firebase durante una importación.");
-  }
-  if ((firebaseCargandoDatosRemotos || firebaseResolucionDatosPendiente) && !forzar) return;
-  if (!firebaseUsuario || !firebaseDb || !firebaseApi.setDoc) return;
-
-  const backup = crearBackupLocalStorage();
-  if (localStorageBloqueado) {
-    throw crearErrorLocalStorageBloqueado();
-  }
-  const referencia = firebaseApi.doc(firebaseDb, FirebaseConfig.coleccionUsuarios, firebaseUsuario.uid);
-  await firebaseApi.setDoc(referencia, {
-    aplicacion: backup.aplicacion,
-    version: backup.version,
-    datos: backup.datos,
-    actualizadoEn: firebaseApi.serverTimestamp(),
-  }, { merge: true });
-  actualizarVistaCuentaFirebase(`Sesión iniciada como ${firebaseUsuario.email}. Datos sincronizados.`);
+function solicitarSincronizacionFirebase(motivo) {
+  const usuario = firebaseUsuario;
+  if (!usuario) return Promise.resolve();
+  firebaseCola = firebaseCola.then(() => sincronizarDatosFirebase(usuario, motivo)).catch(error => {
+    if (usuario !== firebaseUsuario) return;
+    console.error("No se pudo sincronizar el progreso", error);
+    actualizarVistaCuentaFirebase(obtenerMensajeErrorConDetalle("No se pudo sincronizar tu progreso.", error), true);
+    mostrarMensajeUsuario("No se pudo sincronizar tu progreso. Tu copia local sigue disponible.");
+  });
+  return firebaseCola;
 }
 
 function programarGuardadoFirebase() {
-  if (firebaseResolucionDatosPendiente || importacionDatosEnCurso) return;
-  if (firebaseCargandoDatosRemotos || !firebaseUsuario || !firebaseDb || !firebaseApi.setDoc) return;
-
+  if (!firebaseUsuario || firebaseResolucionDatosPendiente || importacionDatosEnCurso || leyendoOtraPestana) return;
   clearTimeout(firebaseGuardadoProgramado);
-  firebaseGuardadoProgramado = setTimeout(() => {
-    guardarDatosFirebase().catch((error) => {
-      console.error("No se pudieron guardar los datos en Firebase", error);
-      actualizarVistaCuentaFirebase(obtenerMensajeErrorConDetalle("No se pudieron guardar los datos en Firebase.", error), true);
-      mostrarMensajeUsuario("No se pudieron guardar los datos en Firebase.");
-    });
-  }, 600);
+  firebaseGuardadoProgramado = setTimeout(() => solicitarSincronizacionFirebase("guardar"), 600);
 }
+
+window.addEventListener("online", () => solicitarSincronizacionFirebase("consultar"));
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState !== "visible") return;
+  refrescarProgresoDeOtraPestana();
+  solicitarSincronizacionFirebase("consultar");
+});
+
+const clavesAcademicasCompartidas = new Set(Object.keys(obtenerDatosAcademicos({})));
+window.addEventListener("storage", evento => {
+  if (document.visibilityState !== "visible" || evento.storageArea !== window.localStorage) return;
+  if (evento.key === null || evento.key === "firebaseUltimaCopia" || clavesAcademicasCompartidas.has(evento.key)) {
+    refrescarProgresoDeOtraPestana();
+  }
+});
 
 function copiarDatosAlClipboard() {
   const texto = JSON.stringify(crearBackupLocalStorage(), null, 2);
@@ -2261,7 +2335,6 @@ function cambiarTituloAvance(titulo) {
     toggleTituloAvance.checked = tituloAvanceSeleccionado === TituloAvance.ANALISTA;
   }
   guardarLocalStorage(LocalStorageNombres.tituloAvance, tituloAvanceSeleccionado);
-  programarGuardadoFirebase();
   if (vistaAvanceActiva) {
     rehacerPaginaSinEstado();
     reconstruirEstadoPagina();
@@ -2283,7 +2356,6 @@ function toggleTituloAvance() {
 function toggleAvanceSoloFaltantes() {
   avanceSoloFaltantes = document.getElementById(idToggleAvanceFaltantes).checked;
   guardarLocalStorage(LocalStorageNombres.avanceSoloFaltantes, JSON.stringify(avanceSoloFaltantes));
-  programarGuardadoFirebase();
   renderizarAvanceSiActivo();
 }
 
@@ -2308,7 +2380,6 @@ function obtenerAvancePlanificacionValido(valor) {
 
 function guardarAvancePlanificacionSeleccionada() {
   guardarLocalStorage(LocalStorageNombres.avancePlanificacion, avancePlanificacionSeleccionada);
-  programarGuardadoFirebase();
 }
 
 function asegurarAvancePlanificacionValida() {
@@ -3297,8 +3368,9 @@ function renderizarSemestrePlanificado(semestrePlanificado, indiceSemestre) {
   container.classList.add("planificador-semestre");
   container.open = semestrePlanificado.abierto !== false;
   container.ontoggle = () => {
-    if (planificacionSemestres[indiceSemestre]) {
-      planificacionSemestres[indiceSemestre].abierto = container.open;
+    const periodo = planificacionSemestres[indiceSemestre];
+    if (container.isConnected && periodo && periodo.abierto !== container.open) {
+      periodo.abierto = container.open;
       guardarPlanificacion();
     }
   };
@@ -3369,8 +3441,9 @@ function renderizarSemestrePlanificado(semestrePlanificado, indiceSemestre) {
   elegirMaterias.open = semestrePlanificado.elegirMateriasAbierto === true;
   elegirMaterias.ontoggle = (event) => {
     event.stopPropagation();
-    if (planificacionSemestres[indiceSemestre]) {
-      planificacionSemestres[indiceSemestre].elegirMateriasAbierto = elegirMaterias.open;
+    const periodo = planificacionSemestres[indiceSemestre];
+    if (elegirMaterias.isConnected && periodo && periodo.elegirMateriasAbierto !== elegirMaterias.open) {
+      periodo.elegirMateriasAbierto = elegirMaterias.open;
       guardarPlanificacion();
     }
   };
@@ -3446,7 +3519,6 @@ function verPlanificacion() {
   mostrarVistaPlanificacion(true);
   renderizarPlanificacion();
   guardarLocalStorage(LocalStorageNombres.vistaSeleccionada, idBotonPlanificacion);
-  programarGuardadoFirebase();
   closeNavIfMobile();
 }
 
@@ -3455,7 +3527,6 @@ function verAvance() {
   mostrarVistaAvance(true);
   renderizarAvance();
   guardarLocalStorage(LocalStorageNombres.vistaSeleccionada, idBotonAvance);
-  programarGuardadoFirebase();
   closeNavIfMobile();
 }
 
@@ -3703,6 +3774,7 @@ function asignarPesos() {
   });
   AGI.peso = 3;
   Pasan.peso = 4;
+  materiasPorNombre.get("LRI").peso = Pasan.peso;
   TRE.peso = 2
   Materias.forEach((materia) => {
     if (materia.peso === 0) asignarPesoMateria(materia);
@@ -4006,37 +4078,20 @@ function rehacerPaginaSinEstado(){
   }
 }
 
-async function firstLoad() {
-  modoOscuro = leerJsonLocalStorage(LocalStorageNombres.modoOscuro, false) === true;
-  aplicarModoOscuro();
-  await cargarMateriasDesdeJson();
-  cargarOpcionesFiltroAreas();
-  cargarPlanificacionDesdeStorage();
+function cargarMateriasYCreditosDesdeStorage() {
   const materiasExoneradasGuardadas = leerJsonLocalStorage(LocalStorageNombres.materiasExoneradas, []);
   const materiasAprobadasGuardadas = leerJsonLocalStorage(LocalStorageNombres.materiasAprobadas, []);
-  seleccionOpcionales = leerJsonLocalStorage(LocalStorageNombres.seleccionOpcionales, true) !== false;
-  tituloAvanceSeleccionado = obtenerTituloAvanceValido(leerLocalStorage(LocalStorageNombres.tituloAvance));
-  avanceSoloFaltantes = leerJsonLocalStorage(LocalStorageNombres.avanceSoloFaltantes, false) === true;
-  avancePlanificacionSeleccionada = obtenerAvancePlanificacionValido(leerLocalStorage(LocalStorageNombres.avancePlanificacion));
-  document.getElementById("mi-toggle-opcionales").checked = seleccionOpcionales;
-  document.getElementById(idToggleTituloAvance).checked = tituloAvanceSeleccionado === TituloAvance.ANALISTA;
-  document.getElementById(idToggleAvanceFaltantes).checked = avanceSoloFaltantes;
-  configurarTogglesConfiguracion();
   historialExoneradas = new Set(Array.isArray(materiasExoneradasGuardadas) ? materiasExoneradasGuardadas : []);
   historialAprobadas = new Set(Array.isArray(materiasAprobadasGuardadas) ? materiasAprobadasGuardadas : []);
-  if (leerLocalStorage(MI.nombre) == "true") {
-    document.getElementById("mi-toggle-MI").checked = true;
-    if (Materias.includes(MI)) {
-      Materias = Materias.filter(materia => materia !== MI)
-      CDIV.reglaHabilitacion = null;
-    } else {
-      Materias.push(MI)
-      CDIV.reglaHabilitacion = materiaExonerada(MI);
-    }
-  }
-  if (leerLocalStorage(FC.nombre) == "true") {
-    document.getElementById("mi-toggle-plan").checked = true;
-    Materias = Materias.filter(materia => materia !== MD1)
+  const usarMI = leerLocalStorage(MI.nombre) === "true";
+  const planAlternativo = leerLocalStorage(FC.nombre) === "true";
+  document.getElementById("mi-toggle-MI").checked = usarMI;
+  document.getElementById("mi-toggle-plan").checked = planAlternativo;
+  Materias = [...materiasPorNombre.values()].filter(materia => !nombresMateriasExcluidasInicialmente.has(materia.nombre));
+  CDIV.reglaHabilitacion = usarMI ? materiaExonerada(MI) : null;
+  if (usarMI) Materias.push(MI);
+  if (planAlternativo) {
+    Materias = Materias.filter(materia => materia !== MD1);
     Materias.push(IC);
   }
   const registrosGuardados = leerJsonLocalStorage("registros", []);
@@ -4050,6 +4105,53 @@ async function firstLoad() {
   rehacerPaginaSinEstado();
   reconstruirEstadoPagina();
   normalizarYGuardarPlanificacion();
+}
+
+function refrescarProgresoDeOtraPestana() {
+  if (!firebaseUsuario || !progresoInicializado || importacionDatosEnCurso || localStorageBloqueado) return;
+  const enPantalla = obtenerDatosAcademicos({
+    materiasAprobadas: [...historialAprobadas], materiasExoneradas: [...historialExoneradas],
+    planificacionSemestres, planificacionUsaEstadoActual, planificacionExoneradasBase: [...planificacionExoneradasBase],
+    MI: Materias.includes(MI), FC: Materias.includes(IC), registros,
+  });
+  const compartidos = obtenerDatosAcademicos(crearBackupLocalStorage().datos);
+  if (localStorageBloqueado) return;
+  const firma = JSON.stringify(compartidos);
+  const ultimaCopia = leerJsonLocalStorage("firebaseUltimaCopia", null);
+  if (firebaseUsuario && ultimaCopia?.uid === firebaseUsuario.uid && ultimaCopia.firma === firma) {
+    firebaseBaseAcademica = ultimaCopia;
+  }
+  if (JSON.stringify(enPantalla) === firma) return;
+  const datos = combinarConPreferenciasLocales(compartidos, { planificacionSemestres });
+  leyendoOtraPestana = true;
+  try {
+    cargarPlanificacionDesdeStorage();
+    planificacionSemestres = JSON.parse(datos.planificacionSemestres);
+    avancePlanificacionSeleccionada = obtenerAvancePlanificacionValido(avancePlanificacionSeleccionada);
+    cargarMateriasYCreditosDesdeStorage();
+    mostrarBotonesDeMateriasQueCorresponda();
+    mostrarSeccionesQueCorrespondan();
+    renderizarPlanificacionSiActiva();
+  } finally {
+    leyendoOtraPestana = false;
+  }
+}
+
+async function firstLoad() {
+  modoOscuro = leerJsonLocalStorage(LocalStorageNombres.modoOscuro, false) === true;
+  aplicarModoOscuro();
+  await cargarMateriasDesdeJson();
+  cargarOpcionesFiltroAreas();
+  cargarPlanificacionDesdeStorage();
+  seleccionOpcionales = leerJsonLocalStorage(LocalStorageNombres.seleccionOpcionales, true) !== false;
+  tituloAvanceSeleccionado = obtenerTituloAvanceValido(leerLocalStorage(LocalStorageNombres.tituloAvance));
+  avanceSoloFaltantes = leerJsonLocalStorage(LocalStorageNombres.avanceSoloFaltantes, false) === true;
+  avancePlanificacionSeleccionada = obtenerAvancePlanificacionValido(leerLocalStorage(LocalStorageNombres.avancePlanificacion));
+  document.getElementById("mi-toggle-opcionales").checked = seleccionOpcionales;
+  document.getElementById(idToggleTituloAvance).checked = tituloAvanceSeleccionado === TituloAvance.ANALISTA;
+  document.getElementById(idToggleAvanceFaltantes).checked = avanceSoloFaltantes;
+  configurarTogglesConfiguracion();
+  cargarMateriasYCreditosDesdeStorage();
   const semestreGuardado = leerLocalStorage(LocalStorageNombres.semestre);
   const vistaGuardadaRaw = leerLocalStorage(LocalStorageNombres.vistaSeleccionada);
   const semestreDesdeVistaAnterior = Object.values(Semestre).includes(vistaGuardadaRaw) ? vistaGuardadaRaw : null;
@@ -4062,6 +4164,7 @@ async function firstLoad() {
     verMaterias();
   }
   checkWidth();
+  progresoInicializado = true;
   inicializarFirebase();
 }
 

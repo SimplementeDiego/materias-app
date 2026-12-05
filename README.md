@@ -52,8 +52,8 @@ La información del Plan 2025 todavía puede estar incompleta porque se actualiz
 1. El progreso, la planificación, los créditos ajustados, los filtros y la configuración se guardan en `localStorage`, por lo que se mantienen al recargar la página.
 2. **Copiar datos** genera un respaldo en formato JSON y lo copia al portapapeles.
 3. **Cargar datos** permite restaurar ese respaldo. Antes de cambiar el estado actual, la página valida el JSON completo. Si encuentra un error no carga nada, y también verifica que toda materia exonerada figure como aprobada.
-4. **Cuenta (Opcional)** permite crear una cuenta con email y contraseña para guardar los datos en Firebase y sincronizarlos entre dispositivos.
-5. Si existen datos locales y datos guardados en Firebase, la página permite elegir con cuáles continuar.
+4. **Cuenta (Opcional)** permite crear una cuenta con email y contraseña para sincronizar las materias aprobadas y exoneradas, la planificación, los ajustes de créditos y la configuración del plan de estudios. Cada dispositivo recuerda su vista, tema, filtros y períodos desplegados.
+5. Si una sola copia cambió desde la última sincronización, se actualiza la otra automáticamente. Si el dispositivo y la cuenta tienen cambios académicos distintos, la página indica qué difiere y permite elegir la copia que se quiere conservar.
 6. También se puede cerrar sesión o pedir un email para cambiar la contraseña.
 
 ### Otras opciones
