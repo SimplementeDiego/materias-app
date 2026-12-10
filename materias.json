@@ -1,6 +1,7 @@
 [
   {
     "id": "IC",
+    "evaluacion": "soloCurso",
     "nombreCompleto": "Introducción a la Computación",
     "creditos": 5,
     "creditosPorArea": [
@@ -9,13 +10,25 @@
         "creditos": 5
       }
     ],
+    "creditosPorArea2025": [
+      {
+        "area": "creditos2025AI",
+        "creditos": 5
+      }
+    ],
+    "previasPublicadas2025": true,
     "reglaHabilitacion": null,
+    "reglaParaIniciarCurso": {
+      "tipo": "creditosMenoresQue",
+      "area": "Total",
+      "cantidad": 70
+    },
     "semestre": "primero",
     "obligatoriaIngenieria1997": false,
     "obligatoriaAnalista1997": false,
     "obligatoriaIngenieria2025": true,
+    "obligatoriaAnalista2025": true,
     "esLibre": false,
-    "seDa": true,
     "informacion": [
       {
         "nombre": "Eva",
@@ -29,7 +42,9 @@
   },
   {
     "id": "CDIV",
-    "nombreCompleto": "Cálculo DIV",
+    "evaluacion": "cursoYExamen",
+    "nombreCompleto": "Cálculo Diferencial e Integral en una Variable",
+    "aliasBusqueda": "Cálculo DIV",
     "creditos": 13,
     "creditosPorArea": [
       {
@@ -37,13 +52,20 @@
         "creditos": 13
       }
     ],
+    "creditosPorArea2025": [
+      {
+        "area": "creditos2025MCE",
+        "creditos": 13
+      }
+    ],
+    "previasPublicadas2025": true,
     "reglaHabilitacion": null,
     "semestre": "ambos",
     "obligatoriaIngenieria1997": true,
     "obligatoriaAnalista1997": true,
     "obligatoriaIngenieria2025": true,
+    "obligatoriaAnalista2025": true,
     "esLibre": true,
-    "seDa": true,
     "informacion": [
       {
         "nombre": "Eva primer semestre",
@@ -61,7 +83,9 @@
   },
   {
     "id": "CDIVV",
-    "nombreCompleto": "Cálculo DIVV",
+    "evaluacion": "cursoYExamen",
+    "nombreCompleto": "Cálculo Diferencial e Integral en Varias Variables",
+    "aliasBusqueda": "Cálculo DIVV",
     "creditos": 13,
     "creditosPorArea": [
       {
@@ -69,16 +93,27 @@
         "creditos": 13
       }
     ],
+    "creditosPorArea2025": [
+      {
+        "area": "creditos2025MCE",
+        "creditos": 13
+      }
+    ],
+    "previasPublicadas2025": true,
     "reglaHabilitacion": {
       "tipo": "materiaAprobada",
+      "materia": "CDIV"
+    },
+    "reglaExamen": {
+      "tipo": "materiaExonerada",
       "materia": "CDIV"
     },
     "semestre": "ambos",
     "obligatoriaIngenieria1997": true,
     "obligatoriaAnalista1997": true,
     "obligatoriaIngenieria2025": true,
+    "obligatoriaAnalista2025": true,
     "esLibre": true,
-    "seDa": true,
     "informacion": [
       {
         "nombre": "Eva primer semestre",
@@ -96,6 +131,7 @@
   },
   {
     "id": "MD1",
+    "evaluacion": "cursoYExamen",
     "nombreCompleto": "Matemática Discreta 1",
     "creditos": 9,
     "creditosPorArea": [
@@ -116,7 +152,7 @@
     "obligatoriaAnalista1997": true,
     "obligatoriaIngenieria2025": true,
     "esLibre": true,
-    "seDa": false,
+    "dejoDeDictarse": true,
     "informacion": [
       {
         "nombre": "Eva primer semestre",
@@ -134,6 +170,7 @@
   },
   {
     "id": "FC",
+    "evaluacion": "cursoYExamen",
     "nombreCompleto": "Fundamentos de la combinatoria",
     "creditos": 9,
     "creditosPorArea": [
@@ -142,6 +179,13 @@
         "creditos": 9
       }
     ],
+    "creditosPorArea2025": [
+      {
+        "area": "creditos2025FC",
+        "creditos": 9
+      }
+    ],
+    "previasPublicadas2025": true,
     "reglaHabilitacion": {
       "tipo": "negar",
       "regla": {
@@ -153,8 +197,8 @@
     "obligatoriaIngenieria1997": false,
     "obligatoriaAnalista1997": false,
     "obligatoriaIngenieria2025": true,
+    "obligatoriaAnalista2025": true,
     "esLibre": true,
-    "seDa": true,
     "informacion": [
       {
         "nombre": "Eva",
@@ -168,6 +212,7 @@
   },
   {
     "id": "P1",
+    "evaluacion": "cursoYExamen",
     "nombreCompleto": "Programación 1",
     "creditos": 10,
     "creditosPorArea": [
@@ -188,7 +233,7 @@
     "obligatoriaAnalista1997": true,
     "obligatoriaIngenieria2025": true,
     "esLibre": false,
-    "seDa": false,
+    "dejoDeDictarse": true,
     "informacion": [
       {
         "nombre": "Eva primer semestre",
@@ -200,12 +245,13 @@
       },
       {
         "nombre": "Programa",
-        "valor": "https://eva.fing.edu.uy/pluginfile.php/49951/mod_resource/content/2/ProgramaP12024.pdf"
+        "valor": "https://www.fing.edu.uy/sites/default/files/2025-04/programacion-1-1773.pdf"
       }
     ]
   },
   {
     "id": "DL",
+    "evaluacion": "cursoYExamen",
     "nombreCompleto": "Diseño Lógico",
     "creditos": 12,
     "creditosPorArea": [
@@ -214,13 +260,17 @@
         "creditos": 12
       }
     ],
-    "reglaHabilitacion": null,
+    "reglaHabilitacion": {
+      "tipo": "creditosMinimos",
+      "area": "creditosEnCE",
+      "cantidad": 15
+    },
+    "reglaExamen": null,
     "semestre": "segundo",
     "obligatoriaIngenieria1997": false,
     "obligatoriaAnalista1997": false,
     "obligatoriaIngenieria2025": false,
     "esLibre": false,
-    "seDa": true,
     "informacion": [
       {
         "nombre": "Eva",
@@ -234,6 +284,7 @@
   },
   {
     "id": "GAL1",
+    "evaluacion": "cursoYExamen",
     "nombreCompleto": "Geometría y Álgebra Lineal 1",
     "creditos": 9,
     "creditosPorArea": [
@@ -242,13 +293,20 @@
         "creditos": 9
       }
     ],
+    "creditosPorArea2025": [
+      {
+        "area": "creditos2025MCE",
+        "creditos": 9
+      }
+    ],
+    "previasPublicadas2025": true,
     "reglaHabilitacion": null,
     "semestre": "ambos",
     "obligatoriaIngenieria1997": true,
     "obligatoriaAnalista1997": true,
     "obligatoriaIngenieria2025": true,
+    "obligatoriaAnalista2025": true,
     "esLibre": true,
-    "seDa": true,
     "informacion": [
       {
         "nombre": "Eva primer semestre",
@@ -266,6 +324,7 @@
   },
   {
     "id": "P2",
+    "evaluacion": "cursoYExamen",
     "nombreCompleto": "Programación 2",
     "creditos": 12,
     "creditosPorArea": [
@@ -292,7 +351,6 @@
     "obligatoriaAnalista1997": true,
     "obligatoriaIngenieria2025": true,
     "esLibre": false,
-    "seDa": false,
     "informacion": [
       {
         "nombre": "Eva",
@@ -306,6 +364,7 @@
   },
   {
     "id": "TAR",
+    "evaluacion": "cursoConFinalIntegrado",
     "nombreCompleto": "Topología y Análisis Real",
     "creditos": 10,
     "creditosPorArea": [
@@ -314,6 +373,13 @@
         "creditos": 10
       }
     ],
+    "creditosPorArea2025": [
+      {
+        "area": "creditos2025MCE",
+        "creditos": 10
+      }
+    ],
+    "previasPublicadas2025": true,
     "reglaHabilitacion": {
       "tipo": "todas",
       "reglas": [
@@ -336,7 +402,6 @@
     "obligatoriaAnalista1997": false,
     "obligatoriaIngenieria2025": false,
     "esLibre": false,
-    "seDa": true,
     "informacion": [
       {
         "nombre": "Eva",
@@ -350,6 +415,7 @@
   },
   {
     "id": "DAED",
+    "evaluacion": "soloCurso",
     "nombreCompleto": "Didáctica de Algoritmos y Estructuras de Datos",
     "creditos": 7,
     "creditosPorArea": [
@@ -385,7 +451,6 @@
     "obligatoriaAnalista1997": false,
     "obligatoriaIngenieria2025": false,
     "esLibre": false,
-    "seDa": true,
     "informacion": [
       {
         "nombre": "Eva",
@@ -399,6 +464,7 @@
   },
   {
     "id": "Ec",
+    "evaluacion": "cursoYExamen",
     "nombreCompleto": "Economía",
     "creditos": 7,
     "creditosPorArea": [
@@ -407,13 +473,19 @@
         "creditos": 7
       }
     ],
+    "creditosPorArea2025": [
+      {
+        "area": "creditos2025IYS",
+        "creditos": 7
+      }
+    ],
+    "previasPublicadas2025": true,
     "reglaHabilitacion": null,
     "semestre": "segundo",
     "obligatoriaIngenieria1997": false,
     "obligatoriaAnalista1997": false,
     "obligatoriaIngenieria2025": false,
     "esLibre": true,
-    "seDa": true,
     "informacion": [
       {
         "nombre": "Eva",
@@ -421,12 +493,13 @@
       },
       {
         "nombre": "Programa",
-        "valor": "https://www.fing.edu.uy/static/programas/Grado/2019/Econom%C3%ADa/economia.pdf"
+        "valor": "https://www.fing.edu.uy/sites/default/files/2025-06/economia_2025.pdf"
       }
     ]
   },
   {
     "id": "F1",
+    "evaluacion": "cursoYExamen",
     "nombreCompleto": "Física 1",
     "creditos": 10,
     "creditosPorArea": [
@@ -441,7 +514,6 @@
     "obligatoriaAnalista1997": false,
     "obligatoriaIngenieria2025": false,
     "esLibre": true,
-    "seDa": true,
     "informacion": [
       {
         "nombre": "Eva primer semestre",
@@ -453,17 +525,24 @@
       },
       {
         "nombre": "Programa",
-        "valor": "https://eva.fing.edu.uy/pluginfile.php/73445/mod_resource/content/2/f1_1151.pdf"
+        "valor": "https://www.fing.edu.uy/sites/default/files/2025-04/fisica-1.pdf"
       }
     ]
   },
   {
     "id": "FCAC",
+    "evaluacion": "cursoYExamen",
     "nombreCompleto": "Física con Apoyo Computacional",
     "creditos": 10,
     "creditosPorArea": [
       {
         "area": "creditosEnCE",
+        "creditos": 10
+      }
+    ],
+    "creditosPorArea2025": [
+      {
+        "area": "creditos2025MCE",
         "creditos": 10
       }
     ],
@@ -496,18 +575,23 @@
     "semestre": "segundo",
     "obligatoriaIngenieria1997": false,
     "obligatoriaAnalista1997": false,
-    "obligatoriaIngenieria2025": false,
+    "obligatoriaIngenieria2025": true,
+    "obligatoriaAnalista2025": true,
     "esLibre": false,
-    "seDa": true,
     "informacion": [
       {
         "nombre": "Eva",
         "valor": "https://eva.fing.edu.uy/course/view.php?id=2066"
+      },
+      {
+        "nombre": "Programa",
+        "valor": "https://www.fing.edu.uy/sites/default/files/2026-05/fisica-con-apoyo-computacional_1157.pdf"
       }
     ]
   },
   {
     "id": "GAL2",
+    "evaluacion": "cursoYExamen",
     "nombreCompleto": "Geometría y Álgebra Lineal 2",
     "creditos": 9,
     "creditosPorArea": [
@@ -516,16 +600,27 @@
         "creditos": 9
       }
     ],
+    "creditosPorArea2025": [
+      {
+        "area": "creditos2025MCE",
+        "creditos": 9
+      }
+    ],
+    "previasPublicadas2025": true,
     "reglaHabilitacion": {
       "tipo": "materiaAprobada",
+      "materia": "GAL1"
+    },
+    "reglaExamen": {
+      "tipo": "materiaExonerada",
       "materia": "GAL1"
     },
     "semestre": "ambos",
     "obligatoriaIngenieria1997": true,
     "obligatoriaAnalista1997": true,
     "obligatoriaIngenieria2025": true,
+    "obligatoriaAnalista2025": true,
     "esLibre": true,
-    "seDa": true,
     "informacion": [
       {
         "nombre": "Eva primer semestre",
@@ -543,6 +638,7 @@
   },
   {
     "id": "AAL",
+    "evaluacion": "cursoYExamen",
     "nombreCompleto": "Aplicaciones del Álgebra Lineal",
     "creditos": 9,
     "creditosPorArea": [
@@ -569,7 +665,6 @@
     "obligatoriaAnalista1997": false,
     "obligatoriaIngenieria2025": false,
     "esLibre": false,
-    "seDa": true,
     "informacion": [
       {
         "nombre": "Eva",
@@ -577,12 +672,13 @@
       },
       {
         "nombre": "Programa",
-        "valor": "https://eva.fing.edu.uy/pluginfile.php/35094/mod_resource/content/7/Aplicaciones%20del%20%C3%81lgebra%20Lineal.pdf"
+        "valor": "https://www.fing.edu.uy/sites/default/files/2021-08/APLICACIONES%20DEL%20ALGEBRA%20LINEAL.pdf"
       }
     ]
   },
   {
     "id": "PYE",
+    "evaluacion": "cursoYExamen",
     "nombreCompleto": "Probabilidad y Estadística",
     "creditos": 10,
     "creditosPorArea": [
@@ -591,6 +687,13 @@
         "creditos": 10
       }
     ],
+    "creditosPorArea2025": [
+      {
+        "area": "creditos2025MCE",
+        "creditos": 10
+      }
+    ],
+    "previasPublicadas2025": true,
     "reglaHabilitacion": {
       "tipo": "todas",
       "reglas": [
@@ -612,8 +715,8 @@
     "obligatoriaIngenieria1997": true,
     "obligatoriaAnalista1997": false,
     "obligatoriaIngenieria2025": true,
+    "obligatoriaAnalista2025": true,
     "esLibre": true,
-    "seDa": true,
     "informacion": [
       {
         "nombre": "Eva primer semestre",
@@ -631,6 +734,7 @@
   },
   {
     "id": "FAARP",
+    "evaluacion": "soloCurso",
     "nombreCompleto": "Fundamentos de Aprendizaje Automático y Reconocimiento de Patrones",
     "creditos": 8,
     "creditosPorArea": [
@@ -662,7 +766,6 @@
     "obligatoriaAnalista1997": false,
     "obligatoriaIngenieria2025": false,
     "esLibre": false,
-    "seDa": true,
     "informacion": [
       {
         "nombre": "Programa",
@@ -672,6 +775,7 @@
   },
   {
     "id": "PCI",
+    "evaluacion": "cursoYExamen",
     "nombreCompleto": "Procesamiento Cuántico de la Información",
     "creditos": 10,
     "creditosPorArea": [
@@ -702,7 +806,6 @@
     "obligatoriaAnalista1997": false,
     "obligatoriaIngenieria2025": false,
     "esLibre": false,
-    "seDa": false,
     "informacion": [
       {
         "nombre": "Eva",
@@ -716,6 +819,7 @@
   },
   {
     "id": "ITI",
+    "evaluacion": "soloCurso",
     "nombreCompleto": "Introducción a la Teoría de la Información",
     "creditos": 8,
     "creditosPorArea": [
@@ -733,7 +837,6 @@
     "obligatoriaAnalista1997": false,
     "obligatoriaIngenieria2025": false,
     "esLibre": false,
-    "seDa": true,
     "informacion": [
       {
         "nombre": "Eva",
@@ -741,12 +844,13 @@
       },
       {
         "nombre": "Programa",
-        "valor": "https://eva.fing.edu.uy/pluginfile.php/631/course/section/2052/ProgramaITI-2013-Grado.pdf"
+        "valor": "https://www.fing.edu.uy/sites/default/files/2024-10/Int%20a%20la%20teor%C3%ADa%20de%20la%20informaci%C3%B3n_1450.pdf"
       }
     ]
   },
   {
     "id": "MD2",
+    "evaluacion": "cursoYExamen",
     "nombreCompleto": "Matemática Discreta 2",
     "creditos": 9,
     "creditosPorArea": [
@@ -782,7 +886,6 @@
     "obligatoriaAnalista1997": true,
     "obligatoriaIngenieria2025": true,
     "esLibre": true,
-    "seDa": true,
     "informacion": [
       {
         "nombre": "Eva primer semestre",
@@ -800,6 +903,7 @@
   },
   {
     "id": "LG",
+    "evaluacion": "cursoYExamen",
     "nombreCompleto": "Lógica",
     "creditos": 12,
     "creditosPorArea": [
@@ -821,12 +925,18 @@
         }
       ]
     },
+    "reglaExamen": {
+      "tipo": "negar",
+      "regla": {
+        "tipo": "materiaExonerada",
+        "materia": "HMA"
+      }
+    },
     "semestre": "primero",
     "obligatoriaIngenieria1997": true,
     "obligatoriaAnalista1997": true,
     "obligatoriaIngenieria2025": true,
     "esLibre": false,
-    "seDa": true,
     "informacion": [
       {
         "nombre": "Eva",
@@ -840,6 +950,7 @@
   },
   {
     "id": "HMA",
+    "evaluacion": "cursoYExamen",
     "nombreCompleto": "Herramientas de Modelización y Análisis",
     "creditos": 6,
     "creditosPorArea": [
@@ -848,23 +959,56 @@
         "creditos": 6
       }
     ],
-    "reglaHabilitacion": {
+    "creditosPorArea2025": [
+      {
+        "area": "creditos2025FC",
+        "creditos": 6
+      }
+    ],
+    "reglaHabilitacion": null,
+    "reglaParaIniciarCurso": {
       "tipo": "negar",
       "regla": {
         "tipo": "materiaExonerada",
         "materia": "LG"
       }
     },
+    "reglaExamen": {
+      "tipo": "alguna",
+      "reglas": [
+        {
+          "tipo": "materiaAprobada",
+          "materia": "HMA"
+        },
+        {
+          "tipo": "negar",
+          "regla": {
+            "tipo": "materiaExonerada",
+            "materia": "LG"
+          }
+        }
+      ]
+    },
     "semestre": "segundo",
     "obligatoriaIngenieria1997": false,
     "obligatoriaAnalista1997": false,
-    "obligatoriaIngenieria2025": false,
-    "esLibre": false,
-    "seDa": true,
-    "informacion": []
+    "obligatoriaIngenieria2025": true,
+    "obligatoriaAnalista2025": true,
+    "esLibre": true,
+    "informacion": [
+      {
+        "nombre": "Eva",
+        "valor": "https://eva.fing.edu.uy/course/view.php?id=1985"
+      },
+      {
+        "nombre": "Programa",
+        "valor": "https://www.fing.edu.uy/sites/default/files/2026-07/2046_herramientas-de-modelizacion-y-analisis__0.pdf"
+      }
+    ]
   },
   {
     "id": "PI",
+    "evaluacion": "cursoYExamen",
     "nombreCompleto": "Programación Imperativa",
     "creditos": 10,
     "creditosPorArea": [
@@ -873,6 +1017,13 @@
         "creditos": 10
       }
     ],
+    "creditosPorArea2025": [
+      {
+        "area": "creditos2025FC",
+        "creditos": 10
+      }
+    ],
+    "previasPublicadas2025": true,
     "reglaHabilitacion": {
       "tipo": "negar",
       "regla": {
@@ -884,12 +1035,22 @@
     "obligatoriaIngenieria1997": false,
     "obligatoriaAnalista1997": false,
     "obligatoriaIngenieria2025": true,
+    "obligatoriaAnalista2025": true,
     "esLibre": true,
-    "seDa": true,
-    "informacion": []
+    "informacion": [
+      {
+        "nombre": "Eva",
+        "valor": "https://eva.fing.edu.uy/course/view.php?id=2079"
+      },
+      {
+        "nombre": "Programa",
+        "valor": "https://www.fing.edu.uy/sites/default/files/2026-07/programacion-imperativa_1375_0.pdf"
+      }
+    ]
   },
   {
     "id": "MN",
+    "evaluacion": "cursoYExamen",
     "nombreCompleto": "Métodos Numéricos",
     "creditos": 10,
     "creditosPorArea": [
@@ -937,20 +1098,20 @@
     "obligatoriaAnalista1997": false,
     "obligatoriaIngenieria2025": true,
     "esLibre": false,
-    "seDa": true,
     "informacion": [
       {
         "nombre": "Eva",
         "valor": "https://eva.fing.edu.uy/course/view.php?id=62"
       },
       {
-        "nombre": "Programa (viejo)",
-        "valor": "https://www.fing.edu.uy/sites/default/files/2025-06/metodos_numericos_2024.pdf"
+        "nombre": "Programa",
+        "valor": "https://www.fing.edu.uy/sites/default/files/2026-06/metodos-numericos_2041_.pdf"
       }
     ]
   },
   {
     "id": "P4",
+    "evaluacion": "cursoYExamen",
     "nombreCompleto": "Programación 4",
     "creditos": 15,
     "creditosPorArea": [
@@ -994,7 +1155,6 @@
     "obligatoriaAnalista1997": true,
     "obligatoriaIngenieria2025": true,
     "esLibre": false,
-    "seDa": true,
     "informacion": [
       {
         "nombre": "Eva",
@@ -1008,6 +1168,7 @@
   },
   {
     "id": "SED",
+    "evaluacion": "soloCurso",
     "nombreCompleto": "Simulación a Eventos Discretos",
     "creditos": 10,
     "creditosPorArea": [
@@ -1042,7 +1203,6 @@
     "obligatoriaAnalista1997": false,
     "obligatoriaIngenieria2025": false,
     "esLibre": false,
-    "seDa": true,
     "informacion": [
       {
         "nombre": "Eva",
@@ -1056,6 +1216,7 @@
   },
   {
     "id": "PFPPS",
+    "evaluacion": "soloCurso",
     "nombreCompleto": "Principios y Fundamentos del Proceso Personal de Software",
     "creditos": 7,
     "creditosPorArea": [
@@ -1073,7 +1234,6 @@
     "obligatoriaAnalista1997": false,
     "obligatoriaIngenieria2025": false,
     "esLibre": false,
-    "seDa": true,
     "informacion": [
       {
         "nombre": "Eva",
@@ -1081,17 +1241,24 @@
       },
       {
         "nombre": "Programa",
-        "valor": "https://www.fing.edu.uy/static/programas/Grado/2017/Principios%20y%20Fundamentos%20del%20Proceso%20Personal%20de%20Software/principios%20y%20fundamentos%20del%20Proceso%20personal%20de%20software.pdf"
+        "valor": "https://www.fing.edu.uy/sites/default/files/2022-09/principios%20y%20fundamentos%20del%20proceso%20personal%20de%20software.pdf"
       }
     ]
   },
   {
     "id": "IIO",
+    "evaluacion": "cursoYExamen",
     "nombreCompleto": "Introducción a la Investigación de Operaciones",
     "creditos": 10,
     "creditosPorArea": [
       {
         "area": "creditosEnIO",
+        "creditos": 10
+      }
+    ],
+    "creditosPorArea2025": [
+      {
+        "area": "creditos2025CA",
         "creditos": 10
       }
     ],
@@ -1125,7 +1292,6 @@
     "obligatoriaAnalista1997": false,
     "obligatoriaIngenieria2025": true,
     "esLibre": false,
-    "seDa": true,
     "informacion": [
       {
         "nombre": "Eva",
@@ -1139,6 +1305,7 @@
   },
   {
     "id": "OCM",
+    "evaluacion": "soloCurso",
     "nombreCompleto": "Optimización Combinatoria con Metaheurísticas",
     "creditos": 10,
     "creditosPorArea": [
@@ -1182,16 +1349,20 @@
     "obligatoriaAnalista1997": false,
     "obligatoriaIngenieria2025": false,
     "esLibre": false,
-    "seDa": true,
     "informacion": [
       {
         "nombre": "Eva",
         "valor": "https://eva.fing.edu.uy/course/view.php?id=2074"
+      },
+      {
+        "nombre": "Programa",
+        "valor": "https://www.fing.edu.uy/sites/default/files/2026-10/optimizacion-combinatoria-con-metaheuristicas_2042.pdf"
       }
     ]
   },
   {
     "id": "ADA",
+    "evaluacion": "soloCurso",
     "nombreCompleto": "Algoritmos de Aproximación",
     "creditos": 10,
     "creditosPorArea": [
@@ -1209,7 +1380,6 @@
     "obligatoriaAnalista1997": false,
     "obligatoriaIngenieria2025": false,
     "esLibre": false,
-    "seDa": false,
     "informacion": [
       {
         "nombre": "Eva",
@@ -1223,6 +1393,7 @@
   },
   {
     "id": "MMC",
+    "evaluacion": "soloCurso",
     "nombreCompleto": "Métodos de Monte Carlo",
     "creditos": 8,
     "creditosPorArea": [
@@ -1249,7 +1420,6 @@
     "obligatoriaAnalista1997": false,
     "obligatoriaIngenieria2025": false,
     "esLibre": false,
-    "seDa": true,
     "informacion": [
       {
         "nombre": "Eva",
@@ -1263,6 +1433,7 @@
   },
   {
     "id": "FDPE",
+    "evaluacion": "soloCurso",
     "nombreCompleto": "Fundamentos de Programación Entera",
     "creditos": 8,
     "creditosPorArea": [
@@ -1280,7 +1451,6 @@
     "obligatoriaAnalista1997": false,
     "obligatoriaIngenieria2025": false,
     "esLibre": false,
-    "seDa": false,
     "informacion": [
       {
         "nombre": "Eva",
@@ -1294,6 +1464,7 @@
   },
   {
     "id": "MO",
+    "evaluacion": "soloCurso",
     "nombreCompleto": "Modelado y Optimización",
     "creditos": 6,
     "creditosPorArea": [
@@ -1311,7 +1482,6 @@
     "obligatoriaAnalista1997": false,
     "obligatoriaIngenieria2025": false,
     "esLibre": false,
-    "seDa": true,
     "informacion": [
       {
         "nombre": "Eva",
@@ -1319,12 +1489,13 @@
       },
       {
         "nombre": "Programa",
-        "valor": "https://eva.fing.edu.uy/pluginfile.php/48929/mod_resource/content/2/ModOpt_Programa_Bedelia_2018.pdf"
+        "valor": "https://www.fing.edu.uy/sites/default/files/2023-10/Modelado%20y%20Optimizaci%C3%B3n_1624.pdf"
       }
     ]
   },
   {
     "id": "OBI",
+    "evaluacion": "soloCurso",
     "nombreCompleto": "Optimización Bajo Incertidumbre",
     "creditos": 8,
     "creditosPorArea": [
@@ -1342,7 +1513,6 @@
     "obligatoriaAnalista1997": false,
     "obligatoriaIngenieria2025": false,
     "esLibre": false,
-    "seDa": true,
     "informacion": [
       {
         "nombre": "Eva",
@@ -1356,6 +1526,7 @@
   },
   {
     "id": "TDPM",
+    "evaluacion": "soloCurso",
     "nombreCompleto": "Técnicas de Descomposición en Programación Matemática",
     "creditos": 4,
     "creditosPorArea": [
@@ -1386,7 +1557,6 @@
     "obligatoriaAnalista1997": false,
     "obligatoriaIngenieria2025": false,
     "esLibre": false,
-    "seDa": true,
     "informacion": [
       {
         "nombre": "Eva",
@@ -1400,6 +1570,7 @@
   },
   {
     "id": "TAAGL",
+    "evaluacion": "soloCurso",
     "nombreCompleto": "Teoría, Algoritmos y Aplicaciones de Gestión Logística",
     "creditos": 8,
     "creditosPorArea": [
@@ -1430,7 +1601,6 @@
     "obligatoriaAnalista1997": false,
     "obligatoriaIngenieria2025": false,
     "esLibre": false,
-    "seDa": true,
     "informacion": [
       {
         "nombre": "Eva",
@@ -1438,12 +1608,13 @@
       },
       {
         "nombre": "Programa",
-        "valor": "https://www.fing.edu.uy/sites/default/files/ProgramaTeoriaAlgoritmoGestionLogistica-2016.pdf"
+        "valor": "https://www.fing.edu.uy/sites/default/files/2025-10/teoria-algoritmos-y-aplicaciones-de-gestion-logistica_1633.pdf"
       }
     ]
   },
   {
     "id": "IOGR",
+    "evaluacion": "soloCurso",
     "nombreCompleto": "Investigación de Operaciones y Gestión de Riesgos",
     "creditos": 6,
     "creditosPorArea": [
@@ -1461,7 +1632,6 @@
     "obligatoriaAnalista1997": false,
     "obligatoriaIngenieria2025": false,
     "esLibre": false,
-    "seDa": true,
     "informacion": [
       {
         "nombre": "Eva",
@@ -1475,6 +1645,7 @@
   },
   {
     "id": "P3",
+    "evaluacion": "cursoYExamen",
     "nombreCompleto": "Programación 3",
     "creditos": 15,
     "creditosPorArea": [
@@ -1523,7 +1694,6 @@
     "obligatoriaAnalista1997": true,
     "obligatoriaIngenieria2025": true,
     "esLibre": true,
-    "seDa": true,
     "informacion": [
       {
         "nombre": "Eva",
@@ -1537,6 +1707,7 @@
   },
   {
     "id": "FRA",
+    "evaluacion": "soloCurso",
     "nombreCompleto": "Fundamentos de la Robótica Autónoma",
     "creditos": 7,
     "creditosPorArea": [
@@ -1577,7 +1748,6 @@
     "obligatoriaAnalista1997": false,
     "obligatoriaIngenieria2025": false,
     "esLibre": false,
-    "seDa": true,
     "informacion": [
       {
         "nombre": "Eva",
@@ -1591,6 +1761,7 @@
   },
   {
     "id": "ALN",
+    "evaluacion": "soloCurso",
     "nombreCompleto": "Álgebra Lineal Numérica",
     "creditos": 9,
     "creditosPorArea": [
@@ -1617,7 +1788,6 @@
     "obligatoriaAnalista1997": false,
     "obligatoriaIngenieria2025": false,
     "esLibre": false,
-    "seDa": true,
     "informacion": [
       {
         "nombre": "Eva",
@@ -1631,11 +1801,18 @@
   },
   {
     "id": "AC",
+    "evaluacion": "cursoYExamen",
     "nombreCompleto": "Arquitectura de Computadoras",
     "creditos": 10,
     "creditosPorArea": [
       {
         "area": "creditosEnAC_SO_RC",
+        "creditos": 10
+      }
+    ],
+    "creditosPorArea2025": [
+      {
+        "area": "creditos2025FS",
         "creditos": 10
       }
     ],
@@ -1682,8 +1859,8 @@
     "obligatoriaIngenieria1997": true,
     "obligatoriaAnalista1997": true,
     "obligatoriaIngenieria2025": true,
+    "obligatoriaAnalista2025": true,
     "esLibre": true,
-    "seDa": true,
     "informacion": [
       {
         "nombre": "Eva",
@@ -1697,6 +1874,7 @@
   },
   {
     "id": "CV",
+    "evaluacion": "cursoYExamen",
     "nombreCompleto": "Cálculo Vectorial",
     "creditos": 10,
     "creditosPorArea": [
@@ -1705,6 +1883,13 @@
         "creditos": 10
       }
     ],
+    "creditosPorArea2025": [
+      {
+        "area": "creditos2025MCE",
+        "creditos": 10
+      }
+    ],
+    "previasPublicadas2025": true,
     "reglaHabilitacion": {
       "tipo": "todas",
       "reglas": [
@@ -1727,7 +1912,6 @@
     "obligatoriaAnalista1997": false,
     "obligatoriaIngenieria2025": false,
     "esLibre": true,
-    "seDa": true,
     "informacion": [
       {
         "nombre": "Eva primer semestre",
@@ -1745,6 +1929,7 @@
   },
   {
     "id": "ED",
+    "evaluacion": "cursoYExamen",
     "nombreCompleto": "Introducción a las Ecuaciones Diferenciales",
     "creditos": 10,
     "creditosPorArea": [
@@ -1753,6 +1938,13 @@
         "creditos": 10
       }
     ],
+    "creditosPorArea2025": [
+      {
+        "area": "creditos2025MCE",
+        "creditos": 10
+      }
+    ],
+    "previasPublicadas2025": true,
     "reglaHabilitacion": {
       "tipo": "todas",
       "reglas": [
@@ -1774,12 +1966,46 @@
         }
       ]
     },
+    "reglaExamen": {
+      "tipo": "todas",
+      "reglas": [
+        {
+          "tipo": "materiaExonerada",
+          "materia": "CDIVV"
+        },
+        {
+          "tipo": "alguna",
+          "reglas": [
+            {
+              "tipo": "materiaAprobada",
+              "materia": "ED"
+            },
+            {
+              "tipo": "todas",
+              "reglas": [
+                {
+                  "tipo": "materiaExonerada",
+                  "materia": "CDIV"
+                },
+                {
+                  "tipo": "materiaExonerada",
+                  "materia": "GAL1"
+                },
+                {
+                  "tipo": "materiaExonerada",
+                  "materia": "GAL2"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
     "semestre": "segundo",
     "obligatoriaIngenieria1997": false,
     "obligatoriaAnalista1997": false,
     "obligatoriaIngenieria2025": false,
     "esLibre": true,
-    "seDa": true,
     "informacion": [
       {
         "nombre": "Eva",
@@ -1793,6 +2019,7 @@
   },
   {
     "id": "TL",
+    "evaluacion": "cursoYExamen",
     "nombreCompleto": "Teoría de Lenguajes",
     "creditos": 12,
     "creditosPorArea": [
@@ -1840,7 +2067,6 @@
     "obligatoriaAnalista1997": true,
     "obligatoriaIngenieria2025": true,
     "esLibre": false,
-    "seDa": true,
     "informacion": [
       {
         "nombre": "Eva",
@@ -1854,6 +2080,7 @@
   },
   {
     "id": "FVC",
+    "evaluacion": "cursoYExamen",
     "nombreCompleto": "Funciones de Variable Compleja",
     "creditos": 5,
     "creditosPorArea": [
@@ -1862,6 +2089,13 @@
         "creditos": 5
       }
     ],
+    "creditosPorArea2025": [
+      {
+        "area": "creditos2025MCE",
+        "creditos": 5
+      }
+    ],
+    "previasPublicadas2025": true,
     "reglaHabilitacion": {
       "tipo": "todas",
       "reglas": [
@@ -1880,7 +2114,6 @@
     "obligatoriaAnalista1997": false,
     "obligatoriaIngenieria2025": false,
     "esLibre": true,
-    "seDa": true,
     "informacion": [
       {
         "nombre": "Eva",
@@ -1894,12 +2127,19 @@
   },
   {
     "id": "SO",
+    "evaluacion": "cursoYExamen",
     "nombreCompleto": "Sistemas Operativos",
     "creditos": 12,
     "creditosPorArea": [
       {
         "area": "creditosEnAC_SO_RC",
         "creditos": 12
+      }
+    ],
+    "creditosPorArea2025": [
+      {
+        "area": "creditos2025FS",
+        "creditos": 8
       }
     ],
     "reglaHabilitacion": {
@@ -1940,8 +2180,7 @@
     "obligatoriaIngenieria1997": true,
     "obligatoriaAnalista1997": true,
     "obligatoriaIngenieria2025": true,
-    "esLibre": false,
-    "seDa": true,
+    "esLibre": true,
     "informacion": [
       {
         "nombre": "Eva",
@@ -1949,12 +2188,13 @@
       },
       {
         "nombre": "Programa",
-        "valor": "https://eva.fing.edu.uy/pluginfile.php/52825/mod_resource/content/1/Programa-SO.pdf"
+        "valor": "https://www.fing.edu.uy/static/programas/Grado/2026/1537_Sistemas%20Operativos.pdf"
       }
     ]
   },
   {
     "id": "CCE",
+    "evaluacion": "soloCurso",
     "nombreCompleto": "Códigos para Corrección de Errores",
     "creditos": 8,
     "creditosPorArea": [
@@ -2006,7 +2246,6 @@
     "obligatoriaAnalista1997": false,
     "obligatoriaIngenieria2025": false,
     "esLibre": false,
-    "seDa": true,
     "informacion": [
       {
         "nombre": "Eva",
@@ -2014,12 +2253,13 @@
       },
       {
         "nombre": "Programa",
-        "valor": "https://eva.fing.edu.uy/pluginfile.php/45183/mod_resource/content/1/Programa%20de%20Unidad%20Curricular%20Co%CC%81digos%20para%20Correccio%CC%81n%20de%20Errores%202020%20%28pendiente%20de%20aprobacio%CC%81n%29.pdf"
+        "valor": "https://www.fing.edu.uy/static/programas/Grado/2024/Codigos%20para%20Correccion%20de%20Errores.pdf"
       }
     ]
   },
   {
     "id": "TACCE",
+    "evaluacion": "soloCurso",
     "nombreCompleto": "Temas Avanzados en Códigos para Corrección de Errores",
     "creditos": 7,
     "creditosPorArea": [
@@ -2037,7 +2277,6 @@
     "obligatoriaAnalista1997": false,
     "obligatoriaIngenieria2025": false,
     "esLibre": false,
-    "seDa": false,
     "informacion": [
       {
         "nombre": "Eva",
@@ -2051,6 +2290,7 @@
   },
   {
     "id": "PMPPG",
+    "evaluacion": "soloCurso",
     "nombreCompleto": "Programación Masivamente Paralela en Procesadores Gráficos",
     "creditos": 10,
     "creditosPorArea": [
@@ -2099,7 +2339,6 @@
     "obligatoriaAnalista1997": false,
     "obligatoriaIngenieria2025": false,
     "esLibre": false,
-    "seDa": true,
     "informacion": [
       {
         "nombre": "Eva",
@@ -2113,6 +2352,7 @@
   },
   {
     "id": "TEP",
+    "evaluacion": "soloCurso",
     "nombreCompleto": "Tutorías entre Pares",
     "creditos": 8,
     "creditosPorArea": [
@@ -2171,7 +2411,6 @@
     "obligatoriaAnalista1997": false,
     "obligatoriaIngenieria2025": false,
     "esLibre": false,
-    "seDa": true,
     "informacion": [
       {
         "nombre": "Eva primer semestre",
@@ -2189,6 +2428,7 @@
   },
   {
     "id": "FO",
+    "evaluacion": "cursoYExamen",
     "nombreCompleto": "Fundamentos de Optimización",
     "creditos": 6,
     "creditosPorArea": [
@@ -2223,12 +2463,18 @@
         }
       ]
     },
+    "reglaParaIniciarCurso": {
+      "tipo": "negar",
+      "regla": {
+        "tipo": "materiaAprobada",
+        "materia": "OCA"
+      }
+    },
     "semestre": "primero",
     "obligatoriaIngenieria1997": false,
     "obligatoriaAnalista1997": false,
     "obligatoriaIngenieria2025": false,
     "esLibre": false,
-    "seDa": true,
     "informacion": [
       {
         "nombre": "Eva",
@@ -2242,6 +2488,7 @@
   },
   {
     "id": "OCA",
+    "evaluacion": "soloCurso",
     "nombreCompleto": "Optimización Continua y Aplicaciones",
     "creditos": 10,
     "creditosPorArea": [
@@ -2259,7 +2506,6 @@
     "obligatoriaAnalista1997": false,
     "obligatoriaIngenieria2025": false,
     "esLibre": false,
-    "seDa": false,
     "informacion": [
       {
         "nombre": "Eva",
@@ -2273,6 +2519,7 @@
   },
   {
     "id": "FBD",
+    "evaluacion": "cursoYExamen",
     "nombreCompleto": "Fundamentos de Bases de Datos",
     "creditos": 15,
     "creditosPorArea": [
@@ -2303,7 +2550,6 @@
     "obligatoriaAnalista1997": true,
     "obligatoriaIngenieria2025": true,
     "esLibre": false,
-    "seDa": true,
     "informacion": [
       {
         "nombre": "Eva",
@@ -2317,6 +2563,7 @@
   },
   {
     "id": "FCSID",
+    "evaluacion": "soloCurso",
     "nombreCompleto": "Fundamentos para la Construcción de Sistemas de Información Descentralizados",
     "creditos": 8,
     "creditosPorArea": [
@@ -2347,7 +2594,6 @@
     "obligatoriaAnalista1997": false,
     "obligatoriaIngenieria2025": false,
     "esLibre": false,
-    "seDa": true,
     "informacion": [
       {
         "nombre": "Eva",
@@ -2361,6 +2607,7 @@
   },
   {
     "id": "TMPN",
+    "evaluacion": "soloCurso",
     "nombreCompleto": "Taller de Minería de Procesos de Negocio",
     "creditos": 8,
     "creditosPorArea": [
@@ -2387,7 +2634,6 @@
     "obligatoriaAnalista1997": false,
     "obligatoriaIngenieria2025": false,
     "esLibre": false,
-    "seDa": true,
     "informacion": [
       {
         "nombre": "Eva",
@@ -2401,6 +2647,7 @@
   },
   {
     "id": "RIRW",
+    "evaluacion": "soloCurso",
     "nombreCompleto": "Recuperación de Información y Recomendaciones en la Web",
     "creditos": 10,
     "creditosPorArea": [
@@ -2427,7 +2674,6 @@
     "obligatoriaAnalista1997": false,
     "obligatoriaIngenieria2025": false,
     "esLibre": false,
-    "seDa": true,
     "informacion": [
       {
         "nombre": "Eva",
@@ -2441,6 +2687,7 @@
   },
   {
     "id": "IO",
+    "evaluacion": "soloCurso",
     "nombreCompleto": "Ingeniería de Ontologías",
     "creditos": 6,
     "creditosPorArea": [
@@ -2472,8 +2719,11 @@
     "obligatoriaAnalista1997": false,
     "obligatoriaIngenieria2025": false,
     "esLibre": false,
-    "seDa": true,
     "informacion": [
+      {
+        "nombre": "Eva",
+        "valor": "https://eva.fing.edu.uy/course/view.php?id=1551"
+      },
       {
         "nombre": "Programa",
         "valor": "https://www.fing.edu.uy/static/programas/Grado/2021/INGENIERIA%20DE%20ONTOLOGIAS/INGENIERIA%20DE%20ONTOLOGIAS_0.pdf"
@@ -2482,6 +2732,7 @@
   },
   {
     "id": "ID",
+    "evaluacion": "soloCurso",
     "nombreCompleto": "Integración de Datos",
     "creditos": 8,
     "creditosPorArea": [
@@ -2509,7 +2760,6 @@
     "obligatoriaAnalista1997": false,
     "obligatoriaIngenieria2025": false,
     "esLibre": false,
-    "seDa": false,
     "informacion": [
       {
         "nombre": "Eva",
@@ -2523,6 +2773,7 @@
   },
   {
     "id": "BDNR",
+    "evaluacion": "soloCurso",
     "nombreCompleto": "Bases de Datos No Relacionales",
     "creditos": 10,
     "creditosPorArea": [
@@ -2540,7 +2791,6 @@
     "obligatoriaAnalista1997": false,
     "obligatoriaIngenieria2025": false,
     "esLibre": false,
-    "seDa": true,
     "informacion": [
       {
         "nombre": "Eva",
@@ -2554,6 +2804,7 @@
   },
   {
     "id": "CDI",
+    "evaluacion": "soloCurso",
     "nombreCompleto": "Calidad de Datos e Información",
     "creditos": 8,
     "creditosPorArea": [
@@ -2571,7 +2822,6 @@
     "obligatoriaAnalista1997": false,
     "obligatoriaIngenieria2025": false,
     "esLibre": false,
-    "seDa": true,
     "informacion": [
       {
         "nombre": "Eva",
@@ -2585,12 +2835,19 @@
   },
   {
     "id": "RC",
+    "evaluacion": "cursoConExamenObligatorio",
     "nombreCompleto": "Redes de Computadoras",
     "creditos": 12,
     "creditosPorArea": [
       {
         "area": "creditosEnAC_SO_RC",
         "creditos": 12
+      }
+    ],
+    "creditosPorArea2025": [
+      {
+        "area": "creditos2025FS",
+        "creditos": 10
       }
     ],
     "reglaHabilitacion": {
@@ -2619,7 +2876,6 @@
     "obligatoriaAnalista1997": true,
     "obligatoriaIngenieria2025": true,
     "esLibre": false,
-    "seDa": true,
     "informacion": [
       {
         "nombre": "Eva",
@@ -2633,6 +2889,7 @@
   },
   {
     "id": "SETR",
+    "evaluacion": "soloCurso",
     "nombreCompleto": "Sistemas Embebidos para Tiempo Real",
     "creditos": 10,
     "creditosPorArea": [
@@ -2659,7 +2916,6 @@
     "obligatoriaAnalista1997": false,
     "obligatoriaIngenieria2025": false,
     "esLibre": false,
-    "seDa": true,
     "informacion": [
       {
         "nombre": "Eva",
@@ -2673,6 +2929,7 @@
   },
   {
     "id": "RO",
+    "evaluacion": "soloCurso",
     "nombreCompleto": "Redes Ópticas",
     "creditos": 10,
     "creditosPorArea": [
@@ -2690,7 +2947,6 @@
     "obligatoriaAnalista1997": false,
     "obligatoriaIngenieria2025": false,
     "esLibre": false,
-    "seDa": true,
     "informacion": [
       {
         "nombre": "Eva",
@@ -2704,11 +2960,12 @@
   },
   {
     "id": "TSI",
+    "evaluacion": "soloCurso",
     "nombreCompleto": "Taller de Seguridad Informática",
     "creditos": 10,
     "creditosPorArea": [
       {
-        "area": "creditosEnTall_Pasa_Proy",
+        "area": "creditosEnAC_SO_RC",
         "creditos": 10
       }
     ],
@@ -2734,7 +2991,6 @@
     "obligatoriaAnalista1997": false,
     "obligatoriaIngenieria2025": false,
     "esLibre": false,
-    "seDa": true,
     "informacion": [
       {
         "nombre": "Eva",
@@ -2748,6 +3004,7 @@
   },
   {
     "id": "ADAR",
+    "evaluacion": "soloCurso",
     "nombreCompleto": "Análisis y Diseño de Algoritmos Distribuidos en Redes",
     "creditos": 8,
     "creditosPorArea": [
@@ -2774,7 +3031,6 @@
     "obligatoriaAnalista1997": false,
     "obligatoriaIngenieria2025": false,
     "esLibre": false,
-    "seDa": true,
     "informacion": [
       {
         "nombre": "Eva",
@@ -2788,6 +3044,7 @@
   },
   {
     "id": "CAP",
+    "evaluacion": "soloCurso",
     "nombreCompleto": "Computación de Alta Performance",
     "creditos": 10,
     "creditosPorArea": [
@@ -2822,7 +3079,6 @@
     "obligatoriaAnalista1997": false,
     "obligatoriaIngenieria2025": false,
     "esLibre": false,
-    "seDa": true,
     "informacion": [
       {
         "nombre": "Eva",
@@ -2836,6 +3092,7 @@
   },
   {
     "id": "TP",
+    "evaluacion": "soloCurso",
     "nombreCompleto": "Taller de Programación",
     "creditos": 15,
     "creditosPorArea": [
@@ -2871,7 +3128,6 @@
     "obligatoriaAnalista1997": true,
     "obligatoriaIngenieria2025": true,
     "esLibre": false,
-    "seDa": true,
     "informacion": [
       {
         "nombre": "Eva",
@@ -2885,6 +3141,7 @@
   },
   {
     "id": "TSE",
+    "evaluacion": "soloCurso",
     "nombreCompleto": "Taller de Sistemas Empresariales",
     "creditos": 15,
     "creditosPorArea": [
@@ -2915,7 +3172,6 @@
     "obligatoriaAnalista1997": false,
     "obligatoriaIngenieria2025": false,
     "esLibre": false,
-    "seDa": true,
     "informacion": [
       {
         "nombre": "Eva",
@@ -2929,6 +3185,7 @@
   },
   {
     "id": "ISIG",
+    "evaluacion": "soloCurso",
     "nombreCompleto": "Introducción a los Sistemas de Información Geográfica",
     "creditos": 10,
     "creditosPorArea": [
@@ -2959,7 +3216,6 @@
     "obligatoriaAnalista1997": false,
     "obligatoriaIngenieria2025": false,
     "esLibre": false,
-    "seDa": true,
     "informacion": [
       {
         "nombre": "Eva",
@@ -2973,6 +3229,7 @@
   },
   {
     "id": "TVS",
+    "evaluacion": "soloCurso",
     "nombreCompleto": "Taller de Verificación de Software",
     "creditos": 8,
     "creditosPorArea": [
@@ -2999,7 +3256,6 @@
     "obligatoriaAnalista1997": false,
     "obligatoriaIngenieria2025": false,
     "esLibre": false,
-    "seDa": true,
     "informacion": [
       {
         "nombre": "Eva",
@@ -3013,12 +3269,13 @@
   },
   {
     "id": "TSIGE",
+    "evaluacion": "soloCurso",
     "nombreCompleto": "Taller de Sistemas de Información Geográficos Empresariales",
-    "creditos": 8,
+    "creditos": 10,
     "creditosPorArea": [
       {
         "area": "creditosEnTall_Pasa_Proy",
-        "creditos": 8
+        "creditos": 10
       }
     ],
     "reglaHabilitacion": {
@@ -3029,7 +3286,7 @@
           "materia": "FBD"
         },
         {
-          "tipo": "materiaAprobada",
+          "tipo": "materiaExonerada",
           "materia": "TP"
         }
       ]
@@ -3039,7 +3296,6 @@
     "obligatoriaAnalista1997": false,
     "obligatoriaIngenieria2025": false,
     "esLibre": false,
-    "seDa": true,
     "informacion": [
       {
         "nombre": "Eva",
@@ -3047,12 +3303,13 @@
       },
       {
         "nombre": "Programa",
-        "valor": "https://eva.fing.edu.uy/pluginfile.php/54105/mod_resource/content/2/ProgramaTSIGE_2018.pdf"
+        "valor": "https://www.fing.edu.uy/sites/default/files/2025-05/taller-de-sistemas-de-informacion-geograficos-empresariales_1776.pdf"
       }
     ]
   },
   {
     "id": "TSCF",
+    "evaluacion": "soloCurso",
     "nombreCompleto": "Taller de Sistemas Ciber-Físicos",
     "creditos": 12,
     "creditosPorArea": [
@@ -3092,7 +3349,6 @@
     "obligatoriaAnalista1997": false,
     "obligatoriaIngenieria2025": false,
     "esLibre": false,
-    "seDa": true,
     "informacion": [
       {
         "nombre": "Eva",
@@ -3106,6 +3362,7 @@
   },
   {
     "id": "TETI",
+    "evaluacion": "soloCurso",
     "nombreCompleto": "Taller de Evaluación de Tecnologías de la Información",
     "creditos": 10,
     "creditosPorArea": [
@@ -3136,7 +3393,6 @@
     "obligatoriaAnalista1997": false,
     "obligatoriaIngenieria2025": false,
     "esLibre": false,
-    "seDa": true,
     "informacion": [
       {
         "nombre": "Eva",
@@ -3150,6 +3406,7 @@
   },
   {
     "id": "MESECR",
+    "evaluacion": "soloCurso",
     "nombreCompleto": "Métodos Eficientes de Simulación para la Estimación de Confiabilidad en Redes",
     "creditos": 4,
     "creditosPorArea": [
@@ -3176,7 +3433,6 @@
     "obligatoriaAnalista1997": false,
     "obligatoriaIngenieria2025": false,
     "esLibre": false,
-    "seDa": true,
     "informacion": [
       {
         "nombre": "Eva",
@@ -3190,6 +3446,7 @@
   },
   {
     "id": "GSEAP",
+    "evaluacion": "cursoYExamen",
     "nombreCompleto": "Gestión de Software para Equipos Altamente Performantes",
     "creditos": 9,
     "creditosPorArea": [
@@ -3207,11 +3464,10 @@
     "obligatoriaAnalista1997": false,
     "obligatoriaIngenieria2025": false,
     "esLibre": false,
-    "seDa": true,
     "informacion": [
       {
         "nombre": "Eva",
-        "valor": "https://eva.fing.edu.uy/user/index.php?id=801"
+        "valor": "https://eva.fing.edu.uy/course/view.php?id=801"
       },
       {
         "nombre": "Programa",
@@ -3221,6 +3477,7 @@
   },
   {
     "id": "MERC",
+    "evaluacion": "soloCurso",
     "nombreCompleto": "Modelos Estadísticos para la Regresión y la Clasificación",
     "creditos": 6,
     "creditosPorArea": [
@@ -3251,7 +3508,6 @@
     "obligatoriaAnalista1997": false,
     "obligatoriaIngenieria2025": false,
     "esLibre": false,
-    "seDa": true,
     "informacion": [
       {
         "nombre": "Eva",
@@ -3265,6 +3521,7 @@
   },
   {
     "id": "IPLN",
+    "evaluacion": "soloCurso",
     "nombreCompleto": "Introducción al Procesamiento de Lenguaje Natural",
     "creditos": 12,
     "creditosPorArea": [
@@ -3290,10 +3547,6 @@
         },
         {
           "tipo": "materiaExonerada",
-          "materia": "P3"
-        },
-        {
-          "tipo": "materiaExonerada",
           "materia": "TL"
         },
         {
@@ -3307,7 +3560,6 @@
     "obligatoriaAnalista1997": false,
     "obligatoriaIngenieria2025": false,
     "esLibre": false,
-    "seDa": true,
     "informacion": [
       {
         "nombre": "Eva",
@@ -3315,12 +3567,13 @@
       },
       {
         "nombre": "Programa",
-        "valor": "https://eva.fing.edu.uy/pluginfile.php/47980/mod_resource/content/0/Programa%20de%20Unidad%20Curricular%20IntroPLN%20Grado.pdf"
+        "valor": "https://www.fing.edu.uy/sites/default/files/2026-07/int-al-procesmiento-de-lenguaje-natural.pdf"
       }
     ]
   },
   {
     "id": "IIS",
+    "evaluacion": "soloCurso",
     "nombreCompleto": "Taller Introductorio de Ingeniería de Software",
     "creditos": 10,
     "creditosPorArea": [
@@ -3351,7 +3604,6 @@
     "obligatoriaAnalista1997": false,
     "obligatoriaIngenieria2025": true,
     "esLibre": false,
-    "seDa": true,
     "informacion": [
       {
         "nombre": "Eva",
@@ -3365,6 +3617,7 @@
   },
   {
     "id": "INS",
+    "evaluacion": "soloCurso",
     "nombreCompleto": "Introducción al Negocio del Software",
     "creditos": 6,
     "creditosPorArea": [
@@ -3382,7 +3635,6 @@
     "obligatoriaAnalista1997": false,
     "obligatoriaIngenieria2025": false,
     "esLibre": false,
-    "seDa": true,
     "informacion": [
       {
         "nombre": "Eva",
@@ -3396,6 +3648,7 @@
   },
   {
     "id": "FWS",
+    "evaluacion": "soloCurso",
     "nombreCompleto": "Fundamentos de la Web Semántica",
     "creditos": 8,
     "creditosPorArea": [
@@ -3422,7 +3675,6 @@
     "obligatoriaAnalista1997": false,
     "obligatoriaIngenieria2025": false,
     "esLibre": false,
-    "seDa": false,
     "informacion": [
       {
         "nombre": "Eva",
@@ -3436,6 +3688,7 @@
   },
   {
     "id": "PF",
+    "evaluacion": "soloCurso",
     "nombreCompleto": "Programación Funcional",
     "creditos": 10,
     "creditosPorArea": [
@@ -3479,7 +3732,6 @@
     "obligatoriaAnalista1997": false,
     "obligatoriaIngenieria2025": true,
     "esLibre": false,
-    "seDa": true,
     "informacion": [
       {
         "nombre": "Eva",
@@ -3493,6 +3745,7 @@
   },
   {
     "id": "PFA",
+    "evaluacion": "soloCurso",
     "nombreCompleto": "Programación Funcional Avanzada",
     "creditos": 12,
     "creditosPorArea": [
@@ -3510,7 +3763,6 @@
     "obligatoriaAnalista1997": false,
     "obligatoriaIngenieria2025": false,
     "esLibre": false,
-    "seDa": false,
     "informacion": [
       {
         "nombre": "Eva",
@@ -3524,6 +3776,7 @@
   },
   {
     "id": "PL",
+    "evaluacion": "soloCurso",
     "nombreCompleto": "Programación Lógica",
     "creditos": 10,
     "creditosPorArea": [
@@ -3558,7 +3811,6 @@
     "obligatoriaAnalista1997": false,
     "obligatoriaIngenieria2025": true,
     "esLibre": false,
-    "seDa": true,
     "informacion": [
       {
         "nombre": "Eva",
@@ -3572,6 +3824,7 @@
   },
   {
     "id": "CFPTT",
+    "evaluacion": "soloCurso",
     "nombreCompleto": "Construcción Formal de Programas en Teoría de Tipos",
     "creditos": 12,
     "creditosPorArea": [
@@ -3607,7 +3860,6 @@
     "obligatoriaAnalista1997": false,
     "obligatoriaIngenieria2025": false,
     "esLibre": false,
-    "seDa": true,
     "informacion": [
       {
         "nombre": "Eva",
@@ -3621,11 +3873,18 @@
   },
   {
     "id": "PIS",
+    "evaluacion": "soloCurso",
     "nombreCompleto": "Proyecto de Ingeniería de Software",
     "creditos": 15,
     "creditosPorArea": [
       {
         "area": "creditosEnTall_Pasa_Proy",
+        "creditos": 15
+      }
+    ],
+    "creditosPorArea2025": [
+      {
+        "area": "creditos2025IS",
         "creditos": 15
       }
     ],
@@ -3647,7 +3906,6 @@
     "obligatoriaAnalista1997": false,
     "obligatoriaIngenieria2025": true,
     "esLibre": false,
-    "seDa": true,
     "informacion": [
       {
         "nombre": "Eva",
@@ -3661,12 +3919,19 @@
   },
   {
     "id": "AA",
+    "evaluacion": "soloCurso",
     "nombreCompleto": "Aprendizaje Automático",
     "creditos": 12,
     "creditosPorArea": [
       {
         "area": "creditosEnIAYR",
         "creditos": 12
+      }
+    ],
+    "creditosPorArea2025": [
+      {
+        "area": "creditos2025CA",
+        "creditos": 10
       }
     ],
     "reglaHabilitacion": {
@@ -3703,7 +3968,6 @@
     "obligatoriaAnalista1997": false,
     "obligatoriaIngenieria2025": false,
     "esLibre": false,
-    "seDa": true,
     "informacion": [
       {
         "nombre": "Eva",
@@ -3717,6 +3981,7 @@
   },
   {
     "id": "TAA",
+    "evaluacion": "soloCurso",
     "nombreCompleto": "Taller de Aprendizaje Automático",
     "creditos": 10,
     "creditosPorArea": [
@@ -3726,15 +3991,23 @@
       }
     ],
     "reglaHabilitacion": {
-      "tipo": "materiaAprobada",
-      "materia": "AA"
+      "tipo": "alguna",
+      "reglas": [
+        {
+          "tipo": "materiaAprobada",
+          "materia": "AA"
+        },
+        {
+          "tipo": "materiaAprobada",
+          "materia": "FAARP"
+        }
+      ]
     },
     "semestre": "primero",
     "obligatoriaIngenieria1997": false,
     "obligatoriaAnalista1997": false,
     "obligatoriaIngenieria2025": false,
     "esLibre": false,
-    "seDa": true,
     "informacion": [
       {
         "nombre": "Eva",
@@ -3748,6 +4021,7 @@
   },
   {
     "id": "RNLN",
+    "evaluacion": "soloCurso",
     "nombreCompleto": "Redes Neuronales para Lenguaje Natural",
     "creditos": 10,
     "creditosPorArea": [
@@ -3778,7 +4052,6 @@
     "obligatoriaAnalista1997": false,
     "obligatoriaIngenieria2025": false,
     "esLibre": false,
-    "seDa": true,
     "informacion": [
       {
         "nombre": "Eva",
@@ -3792,6 +4065,7 @@
   },
   {
     "id": "AE",
+    "evaluacion": "soloCurso",
     "nombreCompleto": "Algoritmos Evolutivos",
     "creditos": 10,
     "creditosPorArea": [
@@ -3822,7 +4096,6 @@
     "obligatoriaAnalista1997": false,
     "obligatoriaIngenieria2025": false,
     "esLibre": false,
-    "seDa": true,
     "informacion": [
       {
         "nombre": "Eva",
@@ -3836,6 +4109,7 @@
   },
   {
     "id": "ICG",
+    "evaluacion": "soloCurso",
     "nombreCompleto": "Introducción a la Computación Gráfica",
     "creditos": 10,
     "creditosPorArea": [
@@ -3870,7 +4144,6 @@
     "obligatoriaAnalista1997": false,
     "obligatoriaIngenieria2025": false,
     "esLibre": false,
-    "seDa": true,
     "informacion": [
       {
         "nombre": "Eva",
@@ -3884,6 +4157,7 @@
   },
   {
     "id": "CGA",
+    "evaluacion": "soloCurso",
     "nombreCompleto": "Computación Gráfica Avanzada",
     "creditos": 12,
     "creditosPorArea": [
@@ -3901,7 +4175,6 @@
     "obligatoriaAnalista1997": false,
     "obligatoriaIngenieria2025": false,
     "esLibre": false,
-    "seDa": true,
     "informacion": [
       {
         "nombre": "Eva",
@@ -3915,6 +4188,7 @@
   },
   {
     "id": "FSI",
+    "evaluacion": "soloCurso",
     "nombreCompleto": "Fundamentos de la Seguridad Informática",
     "creditos": 12,
     "creditosPorArea": [
@@ -3953,7 +4227,6 @@
     "obligatoriaAnalista1997": false,
     "obligatoriaIngenieria2025": false,
     "esLibre": false,
-    "seDa": true,
     "informacion": [
       {
         "nombre": "Eva",
@@ -3967,6 +4240,7 @@
   },
   {
     "id": "MI",
+    "evaluacion": "cursoYExamen",
     "nombreCompleto": "Matemática Inicial",
     "creditos": 4,
     "creditosPorArea": [
@@ -3975,13 +4249,19 @@
         "creditos": 4
       }
     ],
+    "creditosPorArea2025": [
+      {
+        "area": "creditos2025MCE",
+        "creditos": 4
+      }
+    ],
+    "previasPublicadas2025": true,
     "reglaHabilitacion": null,
     "semestre": "ambos",
     "obligatoriaIngenieria1997": false,
     "obligatoriaAnalista1997": false,
     "obligatoriaIngenieria2025": true,
     "esLibre": true,
-    "seDa": true,
     "informacion": [
       {
         "nombre": "Eva primer semestre",
@@ -3999,6 +4279,7 @@
   },
   {
     "id": "CTS",
+    "evaluacion": "cursoOExamenLibre",
     "nombreCompleto": "Ciencia, Tecnología y Sociedad",
     "creditos": 8,
     "creditosPorArea": [
@@ -4012,8 +4293,7 @@
     "obligatoriaIngenieria1997": false,
     "obligatoriaAnalista1997": false,
     "obligatoriaIngenieria2025": false,
-    "esLibre": false,
-    "seDa": true,
+    "esLibre": true,
     "informacion": [
       {
         "nombre": "Eva",
@@ -4021,12 +4301,13 @@
       },
       {
         "nombre": "Programa",
-        "valor": "https://eva.fing.edu.uy/pluginfile.php/71255/mod_resource/content/2/Programa%20Unidad%20Curricular%20Ciencia%20Tecnolog%C3%ADa%20y%20Sociedad%20%28Cod.%201223%29.pdf"
+        "valor": "https://www.fing.edu.uy/sites/default/files/2025-06/ciencia-tecnologia-y-sociedad_1223.pdf"
       }
     ]
   },
   {
     "id": "TRE",
+    "evaluacion": "soloCurso",
     "nombreCompleto": "Taller de Robótica Educativa",
     "creditos": 6,
     "creditosPorArea": [
@@ -4045,7 +4326,6 @@
     "obligatoriaAnalista1997": false,
     "obligatoriaIngenieria2025": false,
     "esLibre": false,
-    "seDa": true,
     "informacion": [
       {
         "nombre": "Eva",
@@ -4059,6 +4339,7 @@
   },
   {
     "id": "F2",
+    "evaluacion": "cursoYExamen",
     "nombreCompleto": "Física 2",
     "creditos": 10,
     "creditosPorArea": [
@@ -4080,12 +4361,24 @@
         }
       ]
     },
+    "reglaExamen": {
+      "tipo": "todas",
+      "reglas": [
+        {
+          "tipo": "materiaExonerada",
+          "materia": "F1"
+        },
+        {
+          "tipo": "materiaExonerada",
+          "materia": "CDIV"
+        }
+      ]
+    },
     "semestre": "ambos",
     "obligatoriaIngenieria1997": false,
     "obligatoriaAnalista1997": false,
     "obligatoriaIngenieria2025": false,
     "esLibre": true,
-    "seDa": true,
     "informacion": [
       {
         "nombre": "Eva primer semestre",
@@ -4097,12 +4390,13 @@
       },
       {
         "nombre": "Programa",
-        "valor": "https://www.fing.edu.uy/sites/default/files/cursos/2011/anexos/2553/357_0.pdf"
+        "valor": "https://www.fing.edu.uy/sites/default/files/2025-05/fisica-2-2025.pdf"
       }
     ]
   },
   {
     "id": "F3",
+    "evaluacion": "cursoYExamen",
     "nombreCompleto": "Física 3",
     "creditos": 10,
     "creditosPorArea": [
@@ -4142,12 +4436,24 @@
         }
       ]
     },
+    "reglaExamen": {
+      "tipo": "todas",
+      "reglas": [
+        {
+          "tipo": "materiaExonerada",
+          "materia": "F1"
+        },
+        {
+          "tipo": "materiaExonerada",
+          "materia": "CDIV"
+        }
+      ]
+    },
     "semestre": "ambos",
     "obligatoriaIngenieria1997": false,
     "obligatoriaAnalista1997": false,
     "obligatoriaIngenieria2025": false,
     "esLibre": true,
-    "seDa": true,
     "informacion": [
       {
         "nombre": "Eva primer semestre",
@@ -4159,12 +4465,14 @@
       },
       {
         "nombre": "Programa",
-        "valor": "https://eva.fing.edu.uy/pluginfile.php/9232/mod_resource/content/0/Programa/nf3.pdf"
+        "valor": "https://www.fing.edu.uy/sites/default/files/2025-05/fisica-3.pdf"
       }
     ]
   },
   {
     "id": "AGI",
+    "evaluacion": "cursoOExamenLibre",
+    "admiteCursoGanadoAnterior": true,
     "nombreCompleto": "Administración General para Ingenieros",
     "creditos": 5,
     "creditosPorArea": [
@@ -4183,7 +4491,6 @@
     "obligatoriaAnalista1997": false,
     "obligatoriaIngenieria2025": false,
     "esLibre": true,
-    "seDa": true,
     "informacion": [
       {
         "nombre": "Eva",
@@ -4191,12 +4498,13 @@
       },
       {
         "nombre": "Programa",
-        "valor": "https://eva.fing.edu.uy/pluginfile.php/73141/mod_folder/content/0/Programa%202024.pdf"
+        "valor": "https://www.fing.edu.uy/sites/default/files/2025-04/adm-gen-p-ing.pdf"
       }
     ]
   },
   {
     "id": "CC",
+    "evaluacion": "cursoYExamen",
     "nombreCompleto": "Control de Calidad",
     "creditos": 8,
     "creditosPorArea": [
@@ -4224,7 +4532,6 @@
     "obligatoriaAnalista1997": false,
     "obligatoriaIngenieria2025": false,
     "esLibre": true,
-    "seDa": true,
     "informacion": [
       {
         "nombre": "Eva",
@@ -4238,6 +4545,7 @@
   },
   {
     "id": "PAI",
+    "evaluacion": "cursoYExamen",
     "nombreCompleto": "Práctica de Administración para Ingenieros",
     "creditos": 5,
     "creditosPorArea": [
@@ -4250,12 +4558,15 @@
       "tipo": "materiaAprobada",
       "materia": "AGI"
     },
+    "reglaExamen": {
+      "tipo": "materiaExonerada",
+      "materia": "AGI"
+    },
     "semestre": "segundo",
     "obligatoriaIngenieria1997": false,
     "obligatoriaAnalista1997": false,
     "obligatoriaIngenieria2025": false,
     "esLibre": true,
-    "seDa": true,
     "informacion": [
       {
         "nombre": "Eva",
@@ -4269,6 +4580,7 @@
   },
   {
     "id": "LRI",
+    "evaluacion": "soloExamenLibre",
     "nombreCompleto": "Legislación y Relaciones Industriales",
     "creditos": 6,
     "creditosPorArea": [
@@ -4287,7 +4599,6 @@
     "obligatoriaAnalista1997": false,
     "obligatoriaIngenieria2025": false,
     "esLibre": true,
-    "seDa": true,
     "informacion": [
       {
         "nombre": "Eva",
@@ -4301,6 +4612,7 @@
   },
   {
     "id": "PCIC",
+    "evaluacion": "soloCurso",
     "nombreCompleto": "Políticas Científicas en Informática y Computación",
     "creditos": 3,
     "creditosPorArea": [
@@ -4315,7 +4627,6 @@
     "obligatoriaAnalista1997": false,
     "obligatoriaIngenieria2025": false,
     "esLibre": false,
-    "seDa": true,
     "informacion": [
       {
         "nombre": "Eva",
@@ -4329,6 +4640,7 @@
   },
   {
     "id": "ASS",
+    "evaluacion": "soloCurso",
     "nombreCompleto": "Administración y Seguridad de Sistemas",
     "creditos": 10,
     "creditosPorArea": [
@@ -4372,7 +4684,6 @@
     "obligatoriaAnalista1997": false,
     "obligatoriaIngenieria2025": false,
     "esLibre": false,
-    "seDa": true,
     "informacion": [
       {
         "nombre": "Eva",
@@ -4386,6 +4697,7 @@
   },
   {
     "id": "Pasan",
+    "evaluacion": "soloCurso",
     "nombreCompleto": "Pasantía",
     "creditos": 10,
     "creditosPorArea": [
@@ -4404,7 +4716,6 @@
     "obligatoriaAnalista1997": false,
     "obligatoriaIngenieria2025": false,
     "esLibre": false,
-    "seDa": true,
     "informacion": [
       {
         "nombre": "Eva",
@@ -4418,11 +4729,18 @@
   },
   {
     "id": "PG",
+    "evaluacion": "soloCurso",
     "nombreCompleto": "Proyecto de Grado",
     "creditos": 30,
     "creditosPorArea": [
       {
         "area": "creditosEnTall_Pasa_Proy",
+        "creditos": 30
+      }
+    ],
+    "creditosPorArea2025": [
+      {
+        "area": "creditos2025AI",
         "creditos": 30
       }
     ],
@@ -4555,7 +4873,6 @@
     "obligatoriaAnalista1997": false,
     "obligatoriaIngenieria2025": true,
     "esLibre": false,
-    "seDa": true,
     "informacion": [
       {
         "nombre": "Eva",
@@ -4566,5 +4883,116 @@
         "valor": "https://eva.fing.edu.uy/pluginfile.php/51946/mod_resource/content/1/Programa%20de%20Unidad%20Curricular%20Proyecto%20de%20Grado.pdf"
       }
     ]
+  },
+  {
+    "id": "EDA",
+    "evaluacion": "cursoYExamen",
+    "nombreCompleto": "Estructuras de Datos y Algoritmos",
+    "creditos": 10,
+    "creditosPorArea": [
+      {
+        "area": "creditosEnProg",
+        "creditos": 10
+      }
+    ],
+    "creditosPorArea2025": [
+      {
+        "area": "creditos2025FC",
+        "creditos": 10
+      }
+    ],
+    "previasPublicadas2025": true,
+    "reglaHabilitacion": {
+      "tipo": "todas",
+      "reglas": [
+        {
+          "tipo": "negar",
+          "regla": {
+            "tipo": "materiaExonerada",
+            "materia": "P2"
+          }
+        },
+        {
+          "tipo": "alguna",
+          "reglas": [
+            {
+              "tipo": "materiaExonerada",
+              "materia": "P1"
+            },
+            {
+              "tipo": "materiaAprobada",
+              "materia": "PI"
+            }
+          ]
+        }
+      ]
+    },
+    "reglaExamen": {
+      "tipo": "todas",
+      "reglas": [
+        {
+          "tipo": "negar",
+          "regla": {
+            "tipo": "materiaExonerada",
+            "materia": "P2"
+          }
+        },
+        {
+          "tipo": "alguna",
+          "reglas": [
+            {
+              "tipo": "materiaExonerada",
+              "materia": "P1"
+            },
+            {
+              "tipo": "materiaExonerada",
+              "materia": "PI"
+            }
+          ]
+        }
+      ]
+    },
+    "previas2025": {
+      "curso": {
+        "tipo": "todas",
+        "reglas": [
+          {
+            "tipo": "negar",
+            "regla": {
+              "tipo": "materiaExonerada",
+              "materia": "P2"
+            }
+          },
+          {
+            "tipo": "materiaAprobada",
+            "materia": "PI"
+          }
+        ]
+      },
+      "examen": {
+        "tipo": "todas",
+        "reglas": [
+          {
+            "tipo": "negar",
+            "regla": {
+              "tipo": "materiaExonerada",
+              "materia": "P2"
+            }
+          },
+          {
+            "tipo": "materiaExonerada",
+            "materia": "PI"
+          }
+        ]
+      }
+    },
+    "semestre": "primero",
+    "obligatoriaIngenieria1997": true,
+    "obligatoriaAnalista1997": true,
+    "obligatoriaIngenieria2025": true,
+    "obligatoriaAnalista2025": true,
+    "esLibre": null,
+    "dictadoPrevisto": true,
+    "informacion": []
   }
 ]

@@ -71,7 +71,13 @@ const aprobarMateria = (id) => {
 
 const exonerarMateria = (id) => {
     cy.get(`#${id}`).click();
-    cy.get(`#${id}`).click();
+    cy.window().then((win) => {
+        const acreditadas = JSON.parse(win.localStorage.getItem("materiasExoneradas"));
+        if (!acreditadas.includes(id)) {
+            cy.get(`#${id}`).click();
+        }
+    });
+    colorMateria(id, COLOR.exonerada);
 };
 
 const exonerarMaterias = (ids) => {
@@ -242,15 +248,64 @@ describe("Materias", () => {
 
     it("cambia una materia habilitada entre aprobada, exonerada y habilitada", () => {
         colorMateria("GAL1", COLOR.habilitada);
+        cy.get("#GAL1").should("have.attr", "aria-description", "Materia habilitada.");
+        cy.get("#GAL2").should("have.attr", "aria-description", "Materia no habilitada.");
+        cy.get("#seccion-informacion").should("contain", "Curso aprobado, sin créditos.")
+            .and("contain", "Materia exonerada, con créditos.");
 
         aprobarMateria("GAL1");
         colorMateria("GAL1", COLOR.aprobada);
+        cy.get("#GAL1").should("have.attr", "aria-description", "Curso aprobado, sin créditos.");
+        cy.get("#GAL2").should("have.attr", "aria-description", "Materia habilitada.");
 
         aprobarMateria("GAL1");
         colorMateria("GAL1", COLOR.exonerada);
+        cy.get("#GAL1").should("have.attr", "aria-description", "Materia exonerada.");
 
         aprobarMateria("GAL1");
         colorMateria("GAL1", COLOR.habilitada);
+        cy.get("#GAL1").should("have.attr", "aria-description", "Materia habilitada.");
+        cy.get("#GAL2").should("have.attr", "aria-description", "Materia no habilitada.");
+    });
+
+    it("acredita Introducción a la Computación en un clic y quita sus créditos en el siguiente", () => {
+        cy.get("#mi-toggle-plan").should("be.enabled");
+        cy.get('label[for="mi-toggle-plan"]').click();
+        colorMateria("IC", COLOR.habilitada);
+        cy.get("#IC").click();
+        colorMateria("IC", COLOR.exonerada);
+        cy.get("#titulo-principal-texto").should("contain", "Créditos: 5");
+        cy.reload();
+        colorMateria("IC", COLOR.exonerada);
+        cy.get("#IC").click();
+        colorMateria("IC", COLOR.habilitada);
+        cy.get("#titulo-principal-texto").should("contain", "Créditos: 0");
+    });
+
+    it("acredita el curso guardado de CCE y conserva Temas Avanzados", () => {
+        const previas = ["GAL1", "MD1", "CDIV", "CDIVV", "PI", "P2", "P3", "PYE"];
+        estadoInicial({ exoneradas: [...previas, "TACCE"], aprobadas: [...previas, "TACCE", "CCE"] });
+        colorMateria("CCE", COLOR.exonerada);
+        colorMateria("TACCE", COLOR.exonerada);
+        cy.reload();
+        colorMateria("CCE", COLOR.exonerada);
+        colorMateria("TACCE", COLOR.exonerada);
+        cy.window().then((win) => {
+            const completas = [...previas, "CCE", "TACCE"];
+            expect(JSON.parse(win.localStorage.getItem("materiasExoneradas"))).to.have.members(completas);
+            expect(JSON.parse(win.localStorage.getItem("materiasAprobadas"))).to.have.members(completas);
+        });
+    });
+
+    it("Legislación sólo registra la materia completa al acreditar el examen", () => {
+        estadoInicial({ storage: { registros: JSON.stringify([{ area: "Total", creditos: 250 }]) } });
+        colorMateria("LRI", COLOR.habilitada);
+        cy.get("#LRI").click();
+        colorMateria("LRI", COLOR.exonerada);
+        cy.get("#titulo-principal-texto").should("contain", "Créditos: 256");
+        cy.get("#LRI").click();
+        colorMateria("LRI", COLOR.habilitada);
+        cy.get("#titulo-principal-texto").should("contain", "Créditos: 250");
     });
 
     it("no marca una materia deshabilitada y abre sus previas", () => {
@@ -259,8 +314,135 @@ describe("Materias", () => {
         cy.get("#PYE").click();
 
         cy.get("#popup-container").should("be.visible");
-        cy.get("#popup-materia-contenido").should("contain", "Previas");
+        cy.get("#popup-materia-contenido").should("contain", "Previas")
+            .and("contain", "Aprobar el curso de Cálculo Diferencial e Integral en Varias Variables")
+            .and("contain", "Exonerar Geometría y Álgebra Lineal 1");
+        cy.get("#previaDe").click();
+        cy.get("#popup-materia-contenido").should("contain", "La aprobación del curso de Probabilidad y Estadística es requisito para:")
+            .and("contain", "La exoneración de Probabilidad y Estadística es requisito para:");
         colorMateria("PYE", COLOR.deshabilitada);
+    });
+
+    it("expresa la previa de Taller de Programación como exoneración", () => {
+        cy.get("#IIS").click();
+        cy.get("#popup-materia-contenido").should("contain", "Exonerar Taller de Programación");
+        cy.get("#cerrar-popup").click();
+        cy.get("#TP").click();
+        cy.get("#previaDe").click();
+        cy.get("#popup-materia-contenido").should("contain", "La exoneración de Taller de Programación es requisito para:");
+    });
+
+    it("muestra las previas de EDA y mantiene pendiente su primer dictado", () => {
+        estadoInicial({ aprobadas: ["PI"] });
+        colorMateria("EDA", COLOR.deshabilitada);
+        cy.get("#EDA").click();
+        cy.get("#popup-materia-contenido").should("contain", "Exonerar Programación 1")
+            .and("contain", "Aprobar el curso de Programación Imperativa")
+            .and("contain", "Exonerar Programación 2")
+            .and("not.contain", "pendientes de confirmación")
+            .and("not.contain", "Dictado previsto");
+        cy.get("#informacion").click();
+        cy.get("#popup-materia-contenido").should("not.contain", "Adaptaciones de la carrera")
+            .and("not.contain", "Trayectoria del plan 2025");
+        cy.window().then((win) => {
+            expect(JSON.parse(win.localStorage.getItem("materiasAprobadas"))).not.to.include("EDA");
+            expect(JSON.parse(win.localStorage.getItem("materiasExoneradas"))).not.to.include("EDA");
+        });
+    });
+
+    it("abre las previas de EDA al hacer clic con Programación 2 exonerada", () => {
+        estadoInicial({ exoneradas: ["PI", "P2"] });
+        colorMateria("EDA", COLOR.deshabilitada);
+        cy.get("#EDA").click();
+        cy.get("#popup-materia-contenido").should("be.visible")
+            .and("contain", "Previas de Estructuras de Datos y Algoritmos")
+            .and("contain", "Programación 2");
+        cy.get("#mensaje-usuario.visible").should("not.exist");
+        cy.window().then((win) => {
+            expect(JSON.parse(win.localStorage.getItem("materiasExoneradas"))).to.have.members(["PI", "P2"]);
+        });
+    });
+
+    it("usa las previas de EDA del plan seleccionado en la ficha y al recargar", () => {
+        const ficha = () => cy.get("#popup-materia-contenido");
+        const abrirFicha = () => cy.get("#EDA").click();
+        abrirFicha();
+        ficha().should("contain", "Exonerar Programación 1")
+            .and("contain", "Para rendir el examen")
+            .and("not.contain", "Aprobar el curso de Estructuras de Datos y Algoritmos")
+            .and("contain", "Exonerar Programación Imperativa");
+        cy.get("#cerrar-popup").click();
+        cy.get("#mi-toggle-plan").check({ force: true });
+        abrirFicha();
+        ficha().should("contain", "Aprobar el curso de Programación Imperativa")
+            .and("not.contain", "Aprobar el curso de Estructuras de Datos y Algoritmos")
+            .and("contain", "Exonerar Programación Imperativa")
+            .and("contain", "Programación 2")
+            .and("not.contain", "Programación 1");
+        cy.reload();
+        abrirFicha();
+        ficha().should("contain", "Exonerar Programación Imperativa").and("not.contain", "Programación 1");
+        cy.get("#cerrar-popup").click();
+        cy.get("#mi-toggle-plan").uncheck({ force: true });
+        abrirFicha();
+        ficha().should("contain", "Exonerar Programación 1");
+    });
+
+    it("omite el curso propio en las previas de Diseño Lógico y Lógica", () => {
+        const ficha = () => cy.get("#popup-materia-contenido");
+        cy.get("#DL").click();
+        ficha().should("contain", "15 créditos en Ciencias Experimentales")
+            .and("not.contain", "Aprobar el curso de Diseño Lógico")
+            .and("not.contain", "Para rendir el examen");
+        cy.get("#previaDe").click();
+        ficha().should("not.contain", "- Diseño Lógico");
+        cy.get("#cerrar-popup").click();
+
+        cy.get("#LG").click();
+        ficha().should("not.contain", "Aprobar el curso de Lógica");
+        ficha().contains("Para rendir el examen").next()
+            .should("contain", "No cumplir lo siguiente")
+            .and("contain", "Exonerar Herramientas de Modelización y Análisis");
+        ficha().should("not.contain", "inscripción");
+        cy.get("#previaDe").click();
+        ficha().should("not.contain", "- Lógica");
+    });
+
+    it("muestra MI como previa directa de Cálculo en Una Variable y solo Cálculo en la ficha de Varias Variables", () => {
+        estadoInicial({ storage: { MI: "true" } });
+        cy.get("#CDIV").click();
+        const ficha = () => cy.get("#popup-materia-contenido");
+        ficha().should("contain", "Aprobar el curso de Matemática Inicial")
+            .and("contain", "Exonerar Matemática Inicial");
+        ficha().find('input[type="checkbox"]').should("not.exist");
+        cy.get("#cerrar-popup").click();
+        cy.get("#CDIVV").click();
+        ficha().should("contain", "Aprobar el curso de Cálculo Diferencial e Integral en una Variable")
+            .and("contain", "Exonerar Cálculo Diferencial e Integral en una Variable")
+            .and("not.contain", "Matemática Inicial");
+    });
+
+    it("conserva el curso propio como alternativa al examen de Herramientas y Ecuaciones Diferenciales", () => {
+        estadoInicial({ exoneradas: ["MD1", "LG"] });
+        const ficha = () => cy.get("#popup-materia-contenido");
+        cy.get("#HMA").click();
+        ficha().find('input[type="checkbox"]').should("not.exist");
+        ficha().contains("Para rendir el examen").next()
+            .should("contain", "Debe cumplir alguna de las siguientes opciones")
+            .and("contain", "Aprobar el curso de Herramientas de Modelización y Análisis")
+            .and("contain", "No cumplir lo siguiente")
+            .and("contain", "Exonerar Lógica");
+        cy.get("#previaDe").click();
+        ficha().should("not.contain", "- Herramientas de Modelización y Análisis");
+        cy.get("#cerrar-popup").click();
+
+        cy.get("#ED").click();
+        ficha().contains("Para rendir el examen").next()
+            .should("contain", "Debe cumplir alguna de las siguientes opciones")
+            .and("contain", "Aprobar el curso de Introducción a las Ecuaciones Diferenciales")
+            .and("contain", "Exonerar Geometría y Álgebra Lineal 2");
+        cy.get("#previaDe").click();
+        ficha().should("not.contain", "- Introducción a las Ecuaciones Diferenciales");
     });
 
     it("mantiene consistentes las previas y los creditos al desmarcar", () => {
@@ -275,23 +457,23 @@ describe("Materias", () => {
         cy.get("#titulo-principal-texto").should("contain", "9");
     });
 
-    it("elimina estados anteriores que dejan de cumplir una regla negativa", () => {
+    it("conserva Herramientas cursada antes de Lógica sin duplicar los créditos de 1997", () => {
         exonerarMateria("HMA");
         aprobarMateria("MD1");
         exonerarMateria("LG");
 
-        colorMateria("HMA", COLOR.deshabilitada);
+        colorMateria("HMA", COLOR.exonerada);
         colorMateria("MD1", COLOR.aprobada);
         colorMateria("LG", COLOR.exonerada);
         cy.get("#titulo-principal-texto").should("contain", "12");
         cy.window().then((win) => {
-            expect(JSON.parse(win.localStorage.getItem("materiasAprobadas"))).to.have.members(["MD1", "LG"]);
-            expect(JSON.parse(win.localStorage.getItem("materiasExoneradas"))).to.have.members(["LG"]);
+            expect(JSON.parse(win.localStorage.getItem("materiasAprobadas"))).to.have.members(["MD1", "LG", "HMA"]);
+            expect(JSON.parse(win.localStorage.getItem("materiasExoneradas"))).to.have.members(["LG", "HMA"]);
         });
 
         cy.reload();
 
-        colorMateria("HMA", COLOR.deshabilitada);
+        colorMateria("HMA", COLOR.exonerada);
         cy.get("#titulo-principal-texto").should("contain", "12");
     });
 
@@ -360,14 +542,28 @@ describe("Configuracion y filtros", () => {
         cy.get("#MD1").should("exist");
     });
 
-    it("activa y desactiva matematica inicial", () => {
+    it("recalcula las materias que dependen de Cálculo al activar Matemática Inicial o quitar su aprobación", () => {
+        exonerarMaterias(["GAL1", "CDIV", "CDIVV"]);
         cy.get('label[for="mi-toggle-MI"]').click();
         cy.get("#mi-toggle-MI").should("be.checked");
-        materiaVisible("MI");
+        colorMateria("MI", COLOR.habilitada);
+        colorMateria("CDIV", COLOR.deshabilitada);
+        colorMateria("CDIVV", COLOR.deshabilitada);
+        colorMateria("GAL1", COLOR.exonerada);
 
+        aprobarMateria("MI");
+        colorMateria("CDIV", COLOR.habilitada);
+        aprobarMateria("CDIV");
+        colorMateria("CDIVV", COLOR.habilitada);
+        aprobarMateria("MI");
+        cy.get("#MI").click();
+        colorMateria("CDIV", COLOR.deshabilitada);
+        colorMateria("CDIVV", COLOR.deshabilitada);
         cy.get('label[for="mi-toggle-MI"]').click();
         cy.get("#mi-toggle-MI").should("not.be.checked");
         cy.get("#MI").should("not.exist");
+        colorMateria("CDIV", COLOR.habilitada);
+        colorMateria("GAL1", COLOR.exonerada);
     });
 
     [
@@ -391,14 +587,17 @@ describe("Configuracion y filtros", () => {
             cy.get("#toggle-titulo-avance").should(analista ? "be.checked" : "not.be.checked");
             materiaVisible("MI");
             cy.get("#MI").should("have.text", "Matemática Inicial (4)");
+            colorMateria("CDIV", COLOR.deshabilitada);
 
             irAPlanificacion();
             agregarPeriodo();
             abrirElegirMaterias();
             primerPeriodo().contains("label", "Mostrar opcionales").click();
             materiasParaElegir().contains("button", /^Matemática Inicial \(4\)$/).should("be.visible");
+            materiasParaElegir().should("not.contain", "Cálculo Diferencial e Integral en una Variable");
             cy.get("#mi-toggle-MI").uncheck({ force: true });
             materiasParaElegir().should("not.contain", "Matemática Inicial");
+            materiasParaElegir().should("contain", "Cálculo Diferencial e Integral en una Variable");
             cy.get("#materias").click();
             cy.get("#MI").should("not.exist");
             cy.reload();
@@ -421,12 +620,13 @@ describe("Configuracion y filtros", () => {
         cy.get("#IC").should("not.exist");
     });
 
-    it("usa la obligatoriedad de Ingenieria 2025 para mostrar y filtrar materias", () => {
+    it("filtra las materias de Ingeniería y de Analista 2025 en Montevideo", () => {
         cy.get('label[for="mi-toggle-plan"]').click();
 
         cy.get("#FC").invoke("text").should("match", /\(9\)$/);
         cy.get("#IC").invoke("text").should("match", /\(5\)$/);
         cy.get("#PI").invoke("text").should("match", /\(10\)$/);
+        cy.get("#EDA").should("have.text", "Estructuras de Datos y Algoritmos (10)");
         cy.get("#CTS").invoke("text").should("match", /\*$/);
 
         cy.get('label[for="mi-toggle-opcionales"]').click();
@@ -434,7 +634,21 @@ describe("Configuracion y filtros", () => {
         materiaVisible("FC");
         materiaVisible("IC");
         materiaVisible("PI");
+        materiaVisible("HMA");
+        materiaVisible("FCAC");
+        materiaVisible("PG");
+        materiaVisible("IIO");
+        materiaVisible("PIS");
         cy.get("#CTS").should("not.be.visible");
+
+        cy.get('label[for="toggle-titulo-avance"]').click();
+        cy.get("#PG").should("not.be.visible");
+        cy.get("#IIO").should("not.be.visible");
+        cy.get("#PIS").should("not.be.visible");
+        materiaVisible("HMA");
+        materiaVisible("FCAC");
+        cy.get('label[for="mi-toggle-MI"]').click();
+        materiaVisible("MI");
     });
 
     it("mantiene mutuamente excluyentes FC y MD1 en el Plan 1997", () => {
@@ -561,6 +775,23 @@ describe("Configuracion y filtros", () => {
         cy.get("#CDIV").invoke("text").should("match", /\(13\)$/);
     });
 
+    [1997, 2025].forEach((plan) => {
+        it(`actualiza las opcionales al cambiar de título desde Planificar en el plan ${plan}`, () => {
+            if (plan === 2025) cy.get('label[for="mi-toggle-plan"]').click();
+            irAPlanificacion();
+            cy.get('label[for="toggle-titulo-avance"]').click();
+            cy.get("#materias").click();
+            cy.get("#MN").scrollIntoView().should("be.visible").invoke("text").should("match", /\*$/);
+
+            cy.get('label[for="mi-toggle-opcionales"]').click();
+            cy.get("#MN").should("not.be.visible");
+            irAPlanificacion();
+            cy.get('label[for="toggle-titulo-avance"]').click();
+            cy.get("#materias").click();
+            cy.get("#MN").scrollIntoView().should("be.visible").invoke("text").should("not.match", /\*$/);
+        });
+    });
+
     it("filtra por semestre y calidad libre", () => {
         cy.get("#select-filtrar-semestre").select("primero");
         cy.get("#CTS").scrollIntoView().should("be.visible");
@@ -582,11 +813,50 @@ describe("Configuracion y filtros", () => {
         cy.get("#GAL1").should("not.be.visible");
     });
 
-    it("filtra por area", () => {
-        cy.get("#select-filtrar-area").select("creditosEnProg");
+    it("encuentra los cursos de Cálculo por nombre y por sigla", () => {
+        const buscar = (texto) => cy.get("#input-buscar-materia").clear().type(texto);
+        buscar("integral en una variable");
+        cy.get("#CDIV").should("be.visible").and("contain", "Cálculo Diferencial e Integral en una Variable");
+        cy.get("#CDIVV").should("not.be.visible");
+        buscar("cdivv");
+        cy.get("#CDIVV").should("be.visible").and("contain", "Cálculo Diferencial e Integral en Varias Variables");
+        cy.get("#CDIV").should("not.be.visible");
+        buscar("calculo divv");
+        cy.get("#CDIVV").should("be.visible");
+    });
 
+    it("usa las áreas y los créditos del plan seleccionado en el catálogo", () => {
+        cy.get("#select-filtrar-area").select("creditosEnAC_SO_RC");
+        materiaVisible("TSI");
+        cy.get("#SO").should("contain", "(12)");
+        cy.get("#mi-toggle-plan").check({ force: true });
+        cy.get("#select-filtrar-area").should("have.value", "").select("creditos2025FS");
+        materiaVisible("SO");
+        cy.get("#SO").should("contain", "(8)");
+        cy.get("#RC").should("contain", "(10)");
+        cy.get("#TSI").should("not.be.visible");
+        cy.get("#select-filtrar-area").select("creditos2025CA");
+        materiaVisible("AA");
+        cy.get("#AA").should("contain", "(10)");
+        cy.get("#mi-toggle-plan").uncheck({ force: true });
+        cy.get("#SO").should("contain", "(12)");
+    });
+
+    it("aplica el área y la búsqueda en Materias y sólo conserva el semestre al recargar", () => {
+        cy.get("#select-filtrar-semestre").select("segundo");
+        cy.get("#select-filtrar-area").select("creditosEnProg");
         cy.get("#P1").scrollIntoView().should("be.visible");
         cy.get("#GAL1").should("not.be.visible");
+        cy.get("#input-buscar-materia").type("Imperativa");
+        cy.get("#PI").scrollIntoView().should("be.visible");
+        cy.get("#P1").should("not.be.visible");
+
+        cy.reload();
+        cy.get("#select-filtrar-semestre").should("have.value", "segundo");
+        cy.get("#input-buscar-materia").should("have.value", "");
+        cy.get("#select-filtrar-area").should("have.value", "");
+        cy.get("#GAL1").scrollIntoView().should("be.visible");
+        cy.get("#CTS").should("not.be.visible");
     });
 });
 
@@ -628,6 +898,26 @@ describe("Popups y datos guardados", () => {
         cy.get("#tabla-registros").should("contain", "Total");
         cy.get(".boton-eliminar-registro").click();
         cy.get("#titulo-principal-texto").should("contain", "0");
+    });
+
+    it("conserva los ajustes manuales de cada plan sin mezclarlos", () => {
+        estadoInicial({
+            storage: { registros: JSON.stringify([
+                { area: "creditosEnProg", creditos: 10 }, { area: "Total", creditos: 2 },
+                { area: "creditos2025FC", creditos: 5 }, { area: "Total2025", creditos: 3 },
+            ]) },
+        });
+        cy.get("#titulo-principal-texto").should("contain", "Créditos: 12");
+        cy.get("#mi-toggle-plan").check({ force: true });
+        cy.get("#titulo-principal-texto").should("contain", "Créditos: 8");
+        cy.get("#ajustar-creditos").click();
+        cy.get("#tabla-registros").should("contain", "Fundamentos de Computación").and("not.contain", "Programación");
+        cy.get("#select-agregar-creditos").select("Total2025");
+        cy.get("#tabla-registros .boton-eliminar-registro").first().click();
+        cy.get("#titulo-principal-texto").should("contain", "Créditos: 3");
+        cy.reload();
+        cy.get("#mi-toggle-plan").should("be.checked").uncheck({ force: true });
+        cy.get("#titulo-principal-texto").should("contain", "Créditos: 12");
     });
 
     it("reconstruye los creditos por area desde los registros guardados", () => {
@@ -698,6 +988,7 @@ describe("Popups y datos guardados", () => {
         cy.get("#mi-toggle-avance-faltantes").check({ force: true });
 
         cy.window().then((win) => {
+            win.localStorage.setItem("inscripcionesVigentes", '["curso:MI"]');
             Object.defineProperty(win.navigator, "clipboard", {
                 configurable: true,
                 value: {
@@ -718,6 +1009,7 @@ describe("Popups y datos guardados", () => {
             expect(JSON.parse(backup.datos.seleccionOpcionales)).to.equal(false);
             expect(JSON.parse(backup.datos.avanceSoloFaltantes)).to.equal(true);
             expect(backup.datos.vistaSeleccionada).to.equal("avance");
+            expect(backup.datos).not.to.have.property("inscripcionesVigentes");
         });
         cy.get("#mensaje-usuario").should("contain", "Datos copiados");
     });
@@ -769,6 +1061,22 @@ describe("Popups y datos guardados", () => {
         cy.get("#mi-toggle-opcionales").should("not.be.checked");
     });
 
+    it("rechaza una planificación que acredita a la vez Programación 2 y Estructuras de Datos y Algoritmos", () => {
+        const plan = [{ semestre: "primero", materias: [
+            { nombre: "P2", resultado: "exonerada" },
+            { nombre: "EDA", resultado: "exonerada" }
+        ] }];
+        const backup = { planificacionSemestres: JSON.stringify(plan) };
+        exonerarMateria("GAL1");
+        cy.get("#importar-datos").click();
+        cy.get("#textarea-importar-datos").invoke("val", JSON.stringify(backup)).trigger("input");
+        cy.get("#boton-cargar-datos").click();
+        cy.get("#mensaje-usuario").should("contain", "no acumulan créditos");
+        cy.window().then(win => {
+            expect(JSON.parse(win.localStorage.getItem("materiasExoneradas"))).to.include("GAL1");
+        });
+    });
+
     it("rechaza creditos importados fraccionarios sin cambiar el estado", () => {
         const backup = {
             aplicacion: "materias-app",
@@ -818,7 +1126,7 @@ describe("Popups y datos guardados", () => {
         cy.get("#boton-cargar-datos").click();
 
         cy.get("#popup-container").should("be.visible");
-        cy.get("#mensaje-usuario").should("contain", "no como aprobada");
+        cy.get("#mensaje-usuario").should("contain", 'Falta "GAL1" en la lista materiasAprobadas del respaldo.');
         cy.window().then((win) => {
             expect(leerStorageCompleto(win)).to.deep.equal(storageAnterior);
         });
@@ -889,6 +1197,7 @@ describe("Popups y datos guardados", () => {
                 materiasExoneradas: JSON.stringify(["P1", "MD1"]),
                 planificacionUsaEstadoActual: JSON.stringify(false),
                 planificacionExoneradasBase: JSON.stringify(["PI", "FC"]),
+                inscripcionesVigentes: JSON.stringify(["examen:HMA"]),
             },
         };
 
@@ -901,6 +1210,7 @@ describe("Popups y datos guardados", () => {
         colorMateria("P1", COLOR.exonerada);
         colorMateria("MD1", COLOR.exonerada);
         cy.window().then((win) => {
+            expect(win.localStorage.getItem("inscripcionesVigentes")).to.equal(null);
             expect(JSON.parse(win.localStorage.getItem("planificacionUsaEstadoActual"))).to.equal(false);
             expect(JSON.parse(win.localStorage.getItem("planificacionExoneradasBase")))
                 .to.have.members(["PI", "FC"]);
@@ -932,6 +1242,48 @@ describe("Popups y datos guardados", () => {
             expect(leerStorageCompleto(win)).to.deep.equal(storageAnterior);
         });
         colorMateria("GAL1", COLOR.exonerada);
+    });
+
+    it("recupera respaldos con créditos duplicados en un semestre y permite volver a cargarlos", () => {
+        const planAnterior = [{
+            semestre: "segundo",
+            materias: ["P1", "PI", "MD1", "FC"].map(nombre => ({ nombre, resultado: "exonerada" })),
+        }];
+        const cargar = (texto) => {
+            cy.get("#importar-datos").click();
+            cy.get("#textarea-importar-datos").invoke("val", texto).trigger("input");
+            cy.get("#boton-cargar-datos").click();
+            cy.get("#popup-container").should("not.be.visible");
+            cy.get("#mensaje-usuario").should("contain", "Datos cargados");
+        };
+        cargar(JSON.stringify({
+            aplicacion: "materias-app",
+            version: 1,
+            datos: { planificacionSemestres: JSON.stringify(planAnterior) },
+        }));
+        irAPlanificacion();
+        const verificar = () => {
+            periodo(0).find("> summary").should("contain", "19 créditos, total 19");
+            cy.window().then(win => {
+                const [semestre] = JSON.parse(win.localStorage.getItem("planificacionSemestres"));
+                expect(semestre.materias).to.deep.equal([
+                    { nombre: "P1", resultado: "exonerada" },
+                    { nombre: "PI", resultado: "curso" },
+                    { nombre: "MD1", resultado: "exonerada" },
+                    { nombre: "FC", resultado: "curso" },
+                ]);
+            });
+        };
+        verificar();
+        cy.window().then(win => {
+            Object.defineProperty(win.navigator, "clipboard", {
+                configurable: true,
+                value: { writeText: cy.stub().resolves().as("copiarPlan") },
+            });
+        });
+        cy.get("#copiar-datos").click();
+        cy.get("@copiarPlan").then(stub => cargar(stub.firstCall.args[0]));
+        verificar();
     });
 
     it("permite importar pares equivalentes si estan solamente aprobados", () => {
@@ -1042,7 +1394,7 @@ describe("Popups y datos guardados", () => {
         colorMateria("GAL1", COLOR.exonerada);
     });
 
-    it("importa una vista retirada como Materias y conserva progreso, filtros y planificacion", () => {
+    it("importa una vista retirada como Materias y recupera el progreso y el plan ignorando la búsqueda y el área antiguas", () => {
         const materiasPlanificadas = [{ nombre: "P1", resultado: "exonerada" }];
         const backup = {
             aplicacion: "materias-app",
@@ -1052,6 +1404,8 @@ describe("Popups y datos guardados", () => {
                 materiasExoneradas: JSON.stringify(["CDIV"]),
                 seleccionOpcionales: "false",
                 vistaSeleccionada: "vista-retirada",
+                filtroTextoMateria: "Cálculo",
+                filtroAreaMateria: "creditosEnM",
                 planificacionUsaEstadoActual: "true",
                 planificacionSemestres: JSON.stringify([
                     { semestre: "primero", materias: materiasPlanificadas, abierto: true },
@@ -1070,9 +1424,13 @@ describe("Popups y datos guardados", () => {
         cy.get("#avance").should("not.have.class", "activo");
         colorMateria("CDIV", COLOR.exonerada);
         colorMateria("GAL1", COLOR.aprobada);
+        cy.get("#input-buscar-materia").should("have.value", "");
+        cy.get("#select-filtrar-area").should("have.value", "");
         cy.get("#mi-toggle-opcionales").should("not.be.checked");
         cy.window().then((win) => {
             expect(win.localStorage.getItem("vistaSeleccionada")).to.equal("materias");
+            expect(win.localStorage.getItem("filtroTextoMateria")).to.be.null;
+            expect(win.localStorage.getItem("filtroAreaMateria")).to.be.null;
             expect(JSON.parse(win.localStorage.getItem("planificacionSemestres"))[0].materias)
                 .to.deep.equal(materiasPlanificadas);
         });
@@ -1145,13 +1503,45 @@ describe("Planificacion", () => {
         estadoInicial({ aprobadas: ["PI"] });
         irAPlanificacion();
         agregarPeriodo();
-        primerPeriodo().contains("label", "Mostrar materias fuera").click();
         abrirElegirMaterias();
 
         materiasParaElegir().contains("button", /Programaci.n 2 \(12\)/)
             .scrollIntoView()
             .should("be.visible")
-            .and("have.class", "materia-fuera-semestre");
+            .and("not.have.class", "materia-fuera-semestre");
+    });
+
+    it("habilita cursar Cálculo después del curso ganado de MI y rendirlo después de su exoneración", () => {
+        estadoInicial({
+            aprobadas: ["MD1", "LG"],
+            storage: { MI: "true", inscripcionesVigentes: JSON.stringify(["curso:MI", "examen:HMA"]) },
+            planificacion: [
+                { semestre: "primero", materias: [{ nombre: "MI", resultado: "habilitada" }], elegirMateriasAbierto: true },
+                { semestre: "examenes", materias: [{ nombre: "LG", resultado: "habilitada" }], elegirMateriasAbierto: true },
+                { semestre: "segundo", materias: [], elegirMateriasAbierto: true },
+            ],
+        });
+        irAPlanificacion();
+        const unaVariable = "Cálculo Diferencial e Integral en una Variable";
+        const variasVariables = "Cálculo Diferencial e Integral en Varias Variables";
+        const examenes = () => periodo(1).find(".planificador-elegir-materias");
+        const segundoSemestre = () => periodo(2).find(".planificador-elegir-materias");
+        materiasParaElegir().should("not.contain", unaVariable);
+        examenes().should("not.contain", unaVariable);
+        segundoSemestre().should("not.contain", unaVariable);
+        examenes().contains("button", "Herramientas de Modelización y Análisis").click();
+        materiasSeleccionadasPeriodo(0).contains("button", "Matemática Inicial").click();
+        examenes().should("not.contain", unaVariable);
+        segundoSemestre().should("contain", unaVariable);
+        materiasSeleccionadasPeriodo(0).contains("button", "Matemática Inicial").click();
+        materiasParaElegir().should("not.contain", unaVariable);
+        examenes().should("not.contain", variasVariables);
+        examenes().contains("button", unaVariable).click();
+        cy.reload();
+        materiasSeleccionadasPeriodo(0).should("contain", "Matemática Inicial");
+        materiasSeleccionadasPeriodo(1).should("contain", "Lógica")
+            .and("contain", "Herramientas de Modelización y Análisis")
+            .and("contain", unaVariable);
     });
 
     it("solo usa resultados de periodos anteriores para ofrecer materias", () => {
@@ -1250,6 +1640,13 @@ describe("Planificacion", () => {
         materiasSeleccionadasPeriodo(1).should("contain", "Programación 2");
         periodo(0).contains("summary", "Elegir materias").click();
         periodo(0).find(".planificador-elegir-materias").should("not.contain", "Programación 1");
+
+        const p1 = () => materiasSeleccionadasPeriodo(0).contains("button", /Programaci.n 1 \(10\)/);
+        p1().click();
+        p1().should("have.css", "background-color", COLOR.habilitada);
+        p1().click();
+        p1().should("have.css", "background-color", COLOR.aprobada);
+        periodo(0).find("> summary").should("contain", "10 créditos, total 10");
 
         materiasSeleccionadasPeriodo(0).contains("button", /Programaci.n Imperativa \(10\)/).click();
 
@@ -1362,6 +1759,7 @@ describe("Planificacion", () => {
 
         periodo(1).find(".planificador-elegir-materias")
             .contains("button", /Programaci.n 2 \(12\)/)
+            .scrollIntoView()
             .should("be.visible");
     });
 
@@ -1380,7 +1778,7 @@ describe("Planificacion", () => {
                 },
                 {
                     semestre: "primero",
-                    materias: [{ nombre: "DAED", resultado: "curso" }],
+                    materias: [{ nombre: "DAED", resultado: "exonerada" }],
                     abierto: true,
                 },
                 {
@@ -1397,7 +1795,7 @@ describe("Planificacion", () => {
         materiasSeleccionadasPeriodo(1).contains("button", /Programaci.n 2 \(12\)/)
             .should("have.css", "background-color", COLOR.exonerada);
         materiasSeleccionadasPeriodo(2).contains("button", /Did.ctica de Algoritmos/)
-            .should("have.css", "background-color", COLOR.aprobada);
+            .should("have.css", "background-color", COLOR.exonerada);
         materiasSeleccionadasPeriodo(3).should("contain", "Sin materias seleccionadas");
         cy.window().then((win) => {
             const planificacion = JSON.parse(win.localStorage.getItem("planificacionSemestres"));
@@ -1408,7 +1806,7 @@ describe("Planificacion", () => {
                 { nombre: "P2", resultado: "exonerada" },
             ]);
             expect(planificacion[2].materias).to.deep.equal([
-                { nombre: "DAED", resultado: "curso" },
+                { nombre: "DAED", resultado: "exonerada" },
             ]);
             expect(planificacion[3].materias).to.deep.equal([]);
         });
@@ -1528,7 +1926,7 @@ describe("Planificacion", () => {
         materiasSeleccionadasPeriodo(2).should("contain", "Lógica");
     });
 
-    it("depura reglas negativas en la base independiente de la planificacion", () => {
+    it("restaura Herramientas y Lógica ya exoneradas en la base independiente", () => {
         estadoInicial({
             usaEstadoActual: false,
             exoneradasBase: ["HMA", "MD1", "LG"],
@@ -1537,9 +1935,9 @@ describe("Planificacion", () => {
 
         cy.window().then((win) => {
             expect(JSON.parse(win.localStorage.getItem("planificacionExoneradasBase")))
-                .to.have.members(["MD1", "LG"]);
+                .to.have.members(["HMA", "MD1", "LG"]);
         });
-        cy.contains("#vista-planificacion summary", "Materias exoneradas (2)").should("be.visible");
+        cy.contains("#vista-planificacion summary", "Materias exoneradas (3)").scrollIntoView().should("be.visible");
     });
 
     it("mantiene coherente la proyeccion sin modificar el estado actual", () => {
@@ -1594,21 +1992,21 @@ describe("Planificacion", () => {
 
         primerPeriodo().contains("summary", /Semestre \(0 materias/).should("exist");
         primerPeriodo().contains("button", "Aplicar al estado actual").should("be.visible");
-        materiasParaElegir().contains("button", /C.lculo DIV \(13\)/).click();
+        materiasParaElegir().contains("button", /Cálculo Diferencial e Integral en una Variable \(13\)/).click();
 
-        materiasSeleccionadas().contains("button", /C.lculo DIV \(13\)/)
+        materiasSeleccionadas().contains("button", /Cálculo Diferencial e Integral en una Variable \(13\)/)
             .should("have.css", "background-color", COLOR.habilitada);
 
-        materiasSeleccionadas().contains("button", /C.lculo DIV \(13\)/).click();
-        materiasSeleccionadas().contains("button", /C.lculo DIV \(13\)/)
+        materiasSeleccionadas().contains("button", /Cálculo Diferencial e Integral en una Variable \(13\)/).click();
+        materiasSeleccionadas().contains("button", /Cálculo Diferencial e Integral en una Variable \(13\)/)
             .should("have.css", "background-color", COLOR.aprobada);
 
-        materiasSeleccionadas().contains("button", /C.lculo DIV \(13\)/).click();
-        materiasSeleccionadas().contains("button", /C.lculo DIV \(13\)/)
+        materiasSeleccionadas().contains("button", /Cálculo Diferencial e Integral en una Variable \(13\)/).click();
+        materiasSeleccionadas().contains("button", /Cálculo Diferencial e Integral en una Variable \(13\)/)
             .should("have.css", "background-color", COLOR.exonerada);
 
-        materiasSeleccionadas().contains("button", /C.lculo DIV \(13\)/).click();
-        materiasSeleccionadas().contains("button", /C.lculo DIV \(13\)/)
+        materiasSeleccionadas().contains("button", /Cálculo Diferencial e Integral en una Variable \(13\)/).click();
+        materiasSeleccionadas().contains("button", /Cálculo Diferencial e Integral en una Variable \(13\)/)
             .should("have.css", "background-color", COLOR.habilitada);
 
         materiasSeleccionadas().contains("button", /^X$/).click();
@@ -1633,7 +2031,7 @@ describe("Planificacion", () => {
         agregarPeriodo();
         abrirElegirMaterias();
 
-        materiasParaElegir().contains("button", /C.lculo DIV \(13\)/).should("be.visible");
+        materiasParaElegir().contains("button", /Cálculo Diferencial e Integral en una Variable \(13\)/).should("be.visible");
         materiasParaElegir().find("button").then(($botones) => {
             const textos = [...$botones].map((boton) => boton.textContent);
             expect(textos.some((texto) => /\(\d+\)\*$/.test(texto))).to.equal(true);
@@ -1650,7 +2048,7 @@ describe("Planificacion", () => {
         primerPeriodo().contains("label", "Mostrar opcionales").click();
 
         materiasParaElegir().should("not.contain", "Ciencia, Tecnolog");
-        materiasParaElegir().contains("button", /C.lculo DIV \(13\)/).should("be.visible");
+        materiasParaElegir().contains("button", /Cálculo Diferencial e Integral en una Variable \(13\)/).should("be.visible");
     });
 
     it("no muestra secciones de materias al cambiar configuracion dentro de planificacion", () => {
@@ -1663,16 +2061,20 @@ describe("Planificacion", () => {
         cy.get("#MI").should("not.be.visible");
     });
 
-    it("oculta por defecto materias fuera del periodo o sin inscripcion y las muestra con toggle", () => {
+    it("filtra por semestre de dictado y ofrece Procesamiento Cuántico en el semestre impar", () => {
+        estadoInicial({ exoneradas: ["CDIV", "GAL1", "CDIVV", "GAL2", "PYE"] });
         irAPlanificacion();
         agregarPeriodo();
         abrirElegirMaterias();
 
-        materiasParaElegir().should("not.contain", "Matem");
+        materiasParaElegir().contains("button", "Procesamiento Cuántico de la Información")
+            .should("not.have.class", "materia-fuera-semestre");
+        materiasParaElegir().should("not.contain", "Herramientas de Modelización y Análisis");
+        materiasParaElegir().contains("button", /^Programación 1 \(10\)$/).should("not.exist");
 
-        primerPeriodo().contains("label", "Mostrar materias fuera").click();
+        primerPeriodo().contains("label", "Mostrar materias fuera del semestre").click();
 
-        materiasParaElegir().contains("button", /Matem.tica Discreta 1 \(9\)/)
+        materiasParaElegir().contains("button", "Herramientas de Modelización y Análisis")
             .scrollIntoView()
             .should("be.visible")
             .and("have.class", "materia-fuera-semestre");
@@ -1682,9 +2084,10 @@ describe("Planificacion", () => {
         irAPlanificacion();
         agregarPeriodo();
         primerPeriodo().find("select.selector-planificador").select("examenes");
-        primerPeriodo().contains("label", "Mostrar materias fuera").click();
         abrirElegirMaterias();
 
+        materiasParaElegir().contains("button", /Matem.tica Discreta 1 \(9\)/).should("exist");
+        materiasParaElegir().contains("button", "Ciencia, Tecnología y Sociedad").should("exist");
         materiasParaElegir().contains("button", /Programaci.n Imperativa \(10\)\*/)
             .scrollIntoView()
             .should("be.visible");
@@ -1704,13 +2107,291 @@ describe("Planificacion", () => {
             .should("have.css", "background-color", COLOR.habilitada);
     });
 
+    it("acredita el curso guardado de Introducción a la Computación una sola vez aunque también esté planificado", () => {
+        const nombre = "Introducción a la Computación";
+        estadoInicial({
+            aprobadas: ["GAL1", "IC"],
+            exoneradas: ["GAL1"],
+            storage: { FC: "true" },
+            planificacion: [
+                { semestre: "primero", materias: [{ nombre: "IC", resultado: "curso" }] },
+                { semestre: "examenes", materias: [{ nombre: "IC", resultado: "exonerada" }], elegirMateriasAbierto: true },
+            ],
+        });
+        colorMateria("IC", COLOR.exonerada);
+        colorMateria("GAL1", COLOR.exonerada);
+        cy.get("#titulo-principal-texto").should("contain", "Créditos: 14");
+        irAPlanificacion();
+        materiasSeleccionadasPeriodo(0).should("not.contain", nombre);
+        periodo(0).find("> summary").should("contain", "0 créditos, total 14");
+        materiasSeleccionadasPeriodo(1).should("not.contain", nombre);
+        periodo(1).find(".planificador-elegir-materias").should("not.contain", nombre);
+        cy.reload();
+        cy.window().then((win) => {
+            expect(JSON.parse(win.localStorage.getItem("materiasExoneradas"))).to.have.members(["GAL1", "IC"]);
+            const periodos = JSON.parse(win.localStorage.getItem("planificacionSemestres"));
+            expect(periodos[0].materias).to.deep.equal([]);
+            expect(periodos[1].materias).to.deep.equal([]);
+        });
+    });
+
+    it("recupera y aplica el curso planificado de Introducción a la Computación como exonerado", () => {
+        estadoInicial({
+            exoneradas: ["GAL1"],
+            storage: { FC: "true" },
+            planificacion: [
+                { semestre: "primero", materias: [{ nombre: "IC", resultado: "curso" }] },
+                { semestre: "examenes", materias: [{ nombre: "IC", resultado: "exonerada" }] },
+            ],
+        });
+        irAPlanificacion();
+        const nombre = "Introducción a la Computación";
+        materiasSeleccionadasPeriodo(0).contains("button", nombre).should("have.css", "background-color", COLOR.exonerada);
+        periodo(0).find("> summary").should("contain", "5 créditos, total 14");
+        materiasSeleccionadasPeriodo(1).should("not.contain", nombre);
+        cy.reload();
+        periodo(0).contains("button", "Aplicar al estado actual").click();
+        cy.window().then((win) => {
+            expect(JSON.parse(win.localStorage.getItem("materiasExoneradas"))).to.have.members(["GAL1", "IC"]);
+        });
+        periodo(0).find("> summary").should("contain", "0 créditos, total 14");
+    });
+
+    it("ofrece el examen libre de AGI y permite aprobar la cursada actual directamente", () => {
+        const nombre = "Administración General para Ingenieros";
+        estadoInicial({
+            storage: { registros: JSON.stringify([{ area: "Total", creditos: 140 }]) },
+            planificacion: [
+                { semestre: "primero", materias: [{ nombre: "AGI", resultado: "habilitada" }] },
+                { semestre: "examenes", materias: [], elegirMateriasAbierto: true },
+            ],
+        });
+        irAPlanificacion();
+        const curso = () => materiasSeleccionadasPeriodo(0).contains("button", nombre);
+        const examenes = () => periodo(1).find(".planificador-elegir-materias");
+        examenes().contains("button", nombre).should("exist");
+        curso().click();
+        curso().should("have.css", "background-color", COLOR.exonerada);
+        periodo(0).find("> summary").should("contain", "5 créditos, total 145");
+        examenes().should("not.contain", nombre);
+        curso().click();
+        curso().should("have.css", "background-color", COLOR.habilitada);
+        examenes().contains("button", nombre).click();
+        materiasSeleccionadasPeriodo(1).contains("button", nombre).click();
+        periodo(1).find("> summary").should("contain", "5 créditos, total 145");
+    });
+
+    it("conserva el curso histórico de AGI para cursar PAI y exige exonerar AGI para su examen", () => {
+        const administracion = "Administración General para Ingenieros";
+        const practica = "Práctica de Administración para Ingenieros";
+        estadoInicial({
+            storage: { registros: JSON.stringify([{ area: "Total", creditos: 140 }]) },
+            planificacion: [
+                { semestre: "segundo", materias: [], elegirMateriasAbierto: true },
+                { semestre: "examenes", materias: [], elegirMateriasAbierto: true },
+                { semestre: "examenes", materias: [], elegirMateriasAbierto: true },
+            ],
+        });
+        colorMateria("AGI", COLOR.habilitada);
+        cy.get("#PAI").click();
+        cy.get("#popup-materia-contenido").should("contain", `Aprobar el curso de ${administracion}`)
+            .and("contain", "Para rendir el examen")
+            .and("contain", `Exonerar ${administracion}`);
+        cy.get("#cerrar-popup").click();
+        cy.get("#AGI").click();
+        cy.reload();
+        colorMateria("AGI", COLOR.aprobada);
+        colorMateria("PAI", COLOR.habilitada);
+        cy.get("#titulo-principal-texto").should("contain", "Créditos: 140");
+        irAPlanificacion();
+        periodo(0).find(".planificador-elegir-materias").contains("button", practica).should("exist");
+        const primerExamen = () => periodo(1).find(".planificador-elegir-materias");
+        const segundoExamen = () => periodo(2).find(".planificador-elegir-materias");
+        primerExamen().should("not.contain", practica);
+        segundoExamen().should("not.contain", practica);
+        primerExamen().contains("button", administracion).click();
+        materiasSeleccionadasPeriodo(1).contains("button", administracion).click();
+        periodo(1).find("> summary").should("contain", "5 créditos, total 145");
+        segundoExamen().contains("button", practica).click();
+        materiasSeleccionadasPeriodo(2).contains("button", practica).click();
+        periodo(2).find("> summary").should("contain", "5 créditos, total 150");
+    });
+
+    it("acredita Topología y Análisis Real al completar el curso con su oral", () => {
+        const nombre = "Topología y Análisis Real";
+        estadoInicial({
+            exoneradas: ["CDIV", "CDIVV", "GAL1"],
+            planificacion: [
+                { semestre: "primero", materias: [{ nombre: "TAR", resultado: "habilitada" }] },
+                { semestre: "examenes", materias: [], elegirMateriasAbierto: true },
+            ],
+        });
+        irAPlanificacion();
+        periodo(1).find(".planificador-elegir-materias").should("not.contain", nombre);
+        materiasSeleccionadasPeriodo(0).contains("button", nombre).click();
+        materiasSeleccionadasPeriodo(0).contains("button", nombre).should("have.css", "background-color", COLOR.exonerada);
+        periodo(0).find("> summary").should("contain", "10 créditos, total 45");
+    });
+
+    it("en Redes el curso habilita el examen y los créditos se suman en el período de examen", () => {
+        const nombre = "Redes de Computadoras";
+        const textoBase = `${nombre} (12)`;
+        estadoInicial({
+            exoneradas: ["CDIV", "GAL1", "MD1", "PI", "P2", "LG", "P3", "AC", "SO"],
+            planificacion: [
+                { semestre: "segundo", materias: [{ nombre: "RC", resultado: "habilitada" }] },
+                { semestre: "examenes", materias: [], elegirMateriasAbierto: true },
+            ],
+        });
+        irAPlanificacion();
+        const curso = () => materiasSeleccionadasPeriodo(0).contains("button", nombre);
+        const disponibles = () => periodo(1).find(".planificador-elegir-materias");
+        disponibles().should("not.contain", nombre);
+        curso().click();
+        curso().should("have.text", `${textoBase} (Curso ganado)`)
+            .and("have.css", "background-color", COLOR.aprobada);
+        periodo(0).find("> summary").should("contain", "0 créditos, total 102");
+        disponibles().contains("button", nombre).should("exist");
+        curso().click();
+        curso().should("have.css", "background-color", COLOR.habilitada);
+        disponibles().should("not.contain", nombre);
+        curso().click();
+        disponibles().contains("button", nombre).click();
+        materiasSeleccionadasPeriodo(1).contains("button", nombre).click();
+        cy.reload();
+        curso().should("have.css", "background-color", COLOR.aprobada);
+        materiasSeleccionadasPeriodo(1).contains("button", nombre)
+            .should("have.text", textoBase)
+            .and("have.css", "background-color", COLOR.exonerada);
+        periodo(1).find("> summary").should("contain", "12 créditos, total 114");
+    });
+
+    [
+        { id: "FO", nombre: "Fundamentos de Optimización", creditos: 6, previas: ["CDIV", "CDIVV", "GAL1", "GAL2", "PI"] },
+        { id: "GSEAP", nombre: "Gestión de Software para Equipos Altamente Performantes", creditos: 9,
+            previas: ["GAL1", "MD1", "CDIV", "PI", "P2", "P3", "P4", "MD2", "LG", "FBD", "TP", "IIS"] },
+        { id: "EDA", nombre: "Estructuras de Datos y Algoritmos", creditos: 10, previas: ["PI"], marcaOpcional: "" },
+    ].forEach(({ id, nombre, creditos, previas, marcaOpcional = "*" }) => {
+        it(`permite aprobar ${nombre} durante el curso o por examen con curso ganado`, () => {
+            estadoInicial({
+                exoneradas: previas,
+                planificacion: [
+                    { semestre: "primero", materias: [{ nombre: id, resultado: "habilitada" }] },
+                    { semestre: "examenes", materias: [], elegirMateriasAbierto: true },
+                ],
+            });
+            irAPlanificacion();
+            const curso = () => materiasSeleccionadasPeriodo(0).contains("button", nombre);
+            const disponibles = () => periodo(1).find(".planificador-elegir-materias");
+            curso().should("have.text", `${nombre} (${creditos})${marcaOpcional}`);
+            disponibles().should("not.contain", nombre);
+            curso().click();
+            curso().should("have.css", "background-color", COLOR.aprobada);
+            periodo(0).find("> summary").should("contain", ", 0 créditos,");
+            disponibles().contains("button", nombre).click();
+            materiasSeleccionadasPeriodo(1).contains("button", nombre).click();
+            periodo(1).find("> summary").should("contain", `, ${creditos} créditos,`);
+            curso().click();
+            curso().should("have.css", "background-color", COLOR.exonerada);
+            periodo(0).find("> summary").should("contain", `, ${creditos} créditos,`);
+            materiasSeleccionadasPeriodo(1).should("not.contain", nombre);
+            periodo(1).find("> summary").should("contain", ", 0 créditos,");
+        });
+    });
+
+    [
+        { historial: "sin previas", cursos: [], completas: [], disponible: false },
+        { historial: "con el curso de Programación 1", cursos: ["P1"], completas: [], disponible: false },
+        { historial: "con Programación 1 exonerada", cursos: [], completas: ["P1"], disponible: true },
+        { historial: "con el curso de Programación Imperativa", cursos: ["PI"], completas: [], disponible: true },
+        { historial: "con los cursos de Imperativa y Programación 2", cursos: ["PI", "P2"], completas: [], disponible: true },
+        { historial: "con Programación 2 exonerada", cursos: ["PI"], completas: ["P2"], disponible: false },
+    ].forEach(({ historial, cursos, completas, disponible }) => {
+        it(`determina si se puede planificar EDA ${historial}`, () => {
+            estadoInicial({
+                aprobadas: [...cursos, ...completas],
+                exoneradas: completas,
+                planificacion: [{ semestre: "primero", materias: [], elegirMateriasAbierto: true }],
+            });
+            irAPlanificacion();
+            materiasParaElegir().contains("button", "Estructuras de Datos y Algoritmos")
+                .should(disponible ? "exist" : "not.exist");
+        });
+    });
+
+    it("en 2025 exige exonerar Imperativa para planificar el examen de EDA", () => {
+        const nombre = "Estructuras de Datos y Algoritmos";
+        estadoInicial({
+            aprobadas: ["PI", "EDA"],
+            storage: { FC: "true" },
+            planificacion: [{ semestre: "examenes", materias: [], elegirMateriasAbierto: true }],
+        });
+        irAPlanificacion();
+        materiasParaElegir().should("not.contain", nombre);
+        cy.get("#materias").click();
+        exonerarMateria("PI");
+        irAPlanificacion();
+        materiasParaElegir().contains("button", nombre).should("exist");
+    });
+
+    it("al pasar de 1997 a 2025, P1 sola deja de habilitar el curso y el examen de EDA", () => {
+        const nombre = "Estructuras de Datos y Algoritmos";
+        estadoInicial({
+            exoneradas: ["P1"],
+            planificacion: [
+                { semestre: "primero", materias: [{ nombre: "EDA", resultado: "curso" }], elegirMateriasAbierto: true },
+                { semestre: "examenes", materias: [], elegirMateriasAbierto: true },
+            ],
+        });
+        irAPlanificacion();
+        materiasSeleccionadasPeriodo(0).should("contain", nombre);
+        periodo(1).find(".planificador-elegir-materias").should("contain", nombre);
+        cy.get("#mi-toggle-plan").check({ force: true });
+        materiasSeleccionadasPeriodo(0).should("not.contain", nombre);
+        materiasParaElegir().should("not.contain", nombre);
+        periodo(1).find(".planificador-elegir-materias").should("not.contain", nombre);
+        cy.get("#mi-toggle-plan").uncheck({ force: true });
+        materiasParaElegir().should("contain", nombre);
+    });
+
+    it("ofrece exámenes con curso ganado aunque haya terminado el dictado", () => {
+        estadoInicial({ aprobadas: ["P1", "P2"] });
+        irAPlanificacion();
+        agregarPeriodo();
+        primerPeriodo().find("select.selector-planificador").select("examenes");
+        abrirElegirMaterias();
+        materiasParaElegir().contains("button", /^Programaci.n 1 \(10\)$/).should("exist");
+        materiasParaElegir().contains("button", /^Programaci.n 2 \(12\)$/).should("exist");
+    });
+
+    it("cuenta Legislación al aprobar su examen incluso en una planificación guardada", () => {
+        estadoInicial({
+            storage: { registros: JSON.stringify([{ area: "Total", creditos: 250 }]) },
+            planificacion: [
+                { semestre: "segundo", materias: [{ nombre: "LRI", resultado: "exonerada" }] },
+                { semestre: "examenes", materias: [] },
+            ],
+        });
+        irAPlanificacion();
+        materiasSeleccionadas().contains("button", "Legislación y Relaciones Industriales")
+            .should("be.disabled").and("have.text", "Legislación y Relaciones Industriales (6)*");
+        periodo(0).find("summary").first().should("contain", "0 créditos, total 250");
+        periodo(1).contains("summary", "Elegir materias").click();
+        periodo(1).find(".planificador-elegir-materias").contains("button", "Legislación y Relaciones Industriales").click();
+        materiasSeleccionadasPeriodo(1).contains("button", "Legislación y Relaciones Industriales").click();
+        periodo(1).find("summary").first().should("contain", "6 créditos, total 256");
+        cy.reload();
+        periodo(0).find("summary").first().should("contain", "0 créditos, total 250");
+        periodo(1).find("summary").first().should("contain", "6 créditos, total 256");
+    });
+
     it("aplica el primer periodo al estado actual y elimina esa seccion", () => {
         irAPlanificacion();
         agregarPeriodo();
         abrirElegirMaterias();
-        materiasParaElegir().contains("button", /C.lculo DIV \(13\)/).click();
-        materiasSeleccionadas().contains("button", /C.lculo DIV \(13\)/).click();
-        materiasSeleccionadas().contains("button", /C.lculo DIV \(13\)/).click();
+        materiasParaElegir().contains("button", /Cálculo Diferencial e Integral en una Variable \(13\)/).click();
+        materiasSeleccionadas().contains("button", /Cálculo Diferencial e Integral en una Variable \(13\)/).click();
+        materiasSeleccionadas().contains("button", /Cálculo Diferencial e Integral en una Variable \(13\)/).click();
 
         primerPeriodo().contains("button", "Aplicar al estado actual").click();
 
@@ -1732,15 +2413,15 @@ describe("Planificacion", () => {
         irAPlanificacion();
         cy.get("#toggle-estado-actual-planificador").uncheck({ force: true });
         abrirMateriasExoneradasPlanificador();
-        materiasExoneradasPlanificador().contains("button", /C.lculo DIV \(13\)/).click();
+        materiasExoneradasPlanificador().contains("button", /Cálculo Diferencial e Integral en una Variable \(13\)/).click();
 
         abrirMateriasExoneradasPlanificador();
-        materiasExoneradasPlanificador().contains("button", /C.lculo DIV \(13\)/)
+        materiasExoneradasPlanificador().contains("button", /Cálculo Diferencial e Integral en una Variable \(13\)/)
             .should("have.css", "background-color", COLOR.exonerada);
 
         agregarPeriodo();
         abrirElegirMaterias();
-        materiasParaElegir().contains("button", /C.lculo DIVV \(13\)/).should("be.visible");
+        materiasParaElegir().contains("button", /Cálculo Diferencial e Integral en Varias Variables \(13\)/).should("be.visible");
 
         cy.get("#materias").click();
         colorMateria("CDIV", COLOR.habilitada);
@@ -1750,8 +2431,8 @@ describe("Planificacion", () => {
         irAPlanificacion();
         agregarPeriodo();
         abrirElegirMaterias();
-        materiasParaElegir().contains("button", /C.lculo DIV \(13\)/).click();
-        materiasSeleccionadas().contains("button", /C.lculo DIV \(13\)/).click();
+        materiasParaElegir().contains("button", /Cálculo Diferencial e Integral en una Variable \(13\)/).click();
+        materiasSeleccionadas().contains("button", /Cálculo Diferencial e Integral en una Variable \(13\)/).click();
 
         primerPeriodo().contains("button", "Aplicar al estado actual").click();
 
@@ -1807,11 +2488,12 @@ describe("Avance", () => {
         cy.get("#vista-avance").should("contain", "Créditos totales: 0/450");
         cy.get("#vista-avance").should("contain", "Faltan 450 créditos");
         cy.get("#vista-avance").should("contain", "Grupo de materias básicas");
+        cy.get("#vista-avance").should("not.contain", "Grupo optativas").and("not.contain", "Créditos optativos");
         cy.get("#vista-avance").should("contain", "Unidades curriculares necesarias");
         cy.get("#config-titulo-avance").should("be.visible");
         cy.get("#config-avance-faltantes").should("be.visible");
         cy.get("#config-matematica-inicial").should("not.be.visible");
-        cy.get("#config-plan-2025").should("not.be.visible");
+        cy.get("#config-plan-2025").should("be.visible");
         cy.get("#config-opcionales").should("not.be.visible");
         cy.get("#vista-avance #toggle-titulo-avance").should("not.exist");
 
@@ -1822,27 +2504,90 @@ describe("Avance", () => {
         cy.get("#seccion-informacion").should("not.be.visible");
     });
 
+    it("recalcula las áreas y los mínimos al cambiar de plan o título en Avance", () => {
+        estadoInicial({ exoneradas: ["CDIV", "Ec", "F1"] });
+        cy.get("#avance").click();
+        cy.get("#vista-avance").should("contain", "Créditos totales: 30/450");
+        cy.get("#mi-toggle-plan").check({ force: true });
+
+        const creditosDe = (nombre, total) => cy.get("#vista-avance .avance-requisito-cabecera")
+            .contains("span", nombre, { matchCase: true }).parent().find(".avance-requisito-creditos").should("have.text", total);
+        cy.get("#vista-avance").should("contain", "(Plan 2025)").and("contain", "Créditos totales: 20/450")
+            .and("contain", "Falta confirmar el aporte de 1 materia").and("not.contain", "Grupo de materias básicas");
+        requisitoCurriculo("Ingeniería de Software Avanzada").should("contain", "Sin ficha");
+        creditosDe("Matemática y Ciencias Experimentales", "13/50");
+        creditosDe("Formación complementaria", "7/20");
+        cy.get("#toggle-titulo-avance").check({ force: true });
+        cy.get("#vista-avance").should("contain", "Créditos totales: 20/270");
+        creditosDe("Matemática y Ciencias Experimentales", "13/20");
+        cy.get("#mi-toggle-avance-faltantes").check({ force: true });
+        cy.get("#vista-avance").should("not.contain", "Ingeniería y Sociedad");
+        cy.reload();
+        cy.get("#vista-avance").should("contain", "(Plan 2025)").and("contain", "Créditos totales: 20/270");
+        cy.get("#mi-toggle-plan").uncheck({ force: true });
+        cy.get("#vista-avance").should("contain", "(Plan 1997)").and("contain", "Créditos totales: 30/270");
+    });
+
+    it("permite plegar un grupo de créditos y recuerda su estado al recargar", () => {
+        const botonBasicas = () => cy.contains("button.avance-requisito-grupo[aria-expanded]", "Grupo de materias básicas");
+        const subareasBasicas = () => cy.get("#avance-subareas-basicas");
+
+        cy.get("#avance").click();
+        botonBasicas().should("have.attr", "aria-expanded", "true");
+        subareasBasicas().should("be.visible").and("contain", "Materias de Matemática");
+
+        botonBasicas().click();
+        botonBasicas().should("have.attr", "aria-expanded", "false");
+        subareasBasicas().should("not.be.visible");
+        cy.get("#avance-subareas-basicoTecnologicas").should("be.visible").and("contain", "Materias de Programación");
+
+        cy.reload();
+        botonBasicas().should("have.attr", "aria-expanded", "false");
+        subareasBasicas().should("not.be.visible");
+
+        botonBasicas().click();
+        botonBasicas().should("have.attr", "aria-expanded", "true");
+        subareasBasicas().should("be.visible");
+    });
+
     it("marca requisitos curriculares cumplidos con materias exoneradas", () => {
         estadoInicial({ exoneradas: ["CDIV"] });
 
         cy.get("#avance").click();
 
         cy.get("#vista-avance").should("contain", "Créditos totales: 13/450");
-        requisitoCurriculo(/^C.lculo DIV$/).should("have.class", "cumplido");
+        requisitoCurriculo(/^Cálculo Diferencial e Integral en una Variable$/).should("have.class", "cumplido");
 
         cy.get("#mi-toggle-avance-faltantes").check({ force: true });
 
-        requisitoCurriculo(/^C.lculo DIV$/).should("not.exist");
+        requisitoCurriculo(/^Cálculo Diferencial e Integral en una Variable$/).should("not.exist");
         cy.contains(".avance-requisito", /Matem.tica/).within(() => {
             cy.contains("summary", /Materias de/).click();
             cy.contains("Materias ya hechas").should("not.exist");
-            cy.contains("Materias disponibles");
+            cy.contains("Materias pendientes del área");
         });
 
         cy.reload();
 
         cy.get("#mi-toggle-avance-faltantes").should("be.checked");
-        requisitoCurriculo(/^C.lculo DIV$/).should("not.exist");
+        requisitoCurriculo(/^Cálculo Diferencial e Integral en una Variable$/).should("not.exist");
+    });
+
+    it("reconoce las sustituciones de Discreta 1 y Programación 1 para los dos títulos de 1997", () => {
+        estadoInicial({ exoneradas: ["FC", "PI"] });
+        cy.get("#avance").click();
+        const verificarSustituciones = () => {
+            requisitoCurriculo(/Matemática Discreta 1 o Fundamentos de la [Cc]ombinatoria/).should("have.class", "cumplido");
+            requisitoCurriculo("Programación 1 o Programación Imperativa").should("have.class", "cumplido");
+        };
+        verificarSustituciones();
+        const materiasDelArea = area => cy.contains(".avance-materias-area > summary", "Materias de " + area).parent();
+        materiasDelArea("Matemática").should("contain", "Fundamentos de la combinatoria").and("not.contain", "Matemática Discreta 1");
+        materiasDelArea("Programación").should("contain", "Programación Imperativa").and("not.contain", "Programación 1");
+        cy.get("#vista-avance").should("contain", "Créditos totales: 19/450");
+        cy.get("#toggle-titulo-avance").check({ force: true });
+        verificarSustituciones();
+        cy.get("#vista-avance").should("contain", "Créditos totales: 19/270");
     });
 
     it("permite ver avance proyectado hasta un periodo planificado", () => {
@@ -1866,12 +2611,17 @@ describe("Avance", () => {
         cy.contains(".avance-radio-opcion", /Hasta .*Semestre/).find("input").check();
 
         cy.get("#vista-avance").should("contain", "Créditos totales: 22/450");
-        requisitoCurriculo(/^C.lculo DIV$/).should("have.class", "cumplido");
+        requisitoCurriculo(/^Cálculo Diferencial e Integral en una Variable$/).should("have.class", "cumplido");
 
         cy.reload();
 
         cy.contains(".avance-radio-opcion", /Hasta .*Semestre/).find("input").should("be.checked");
         cy.get("#vista-avance").should("contain", "Créditos totales: 22/450");
+
+        cy.get("#mi-toggle-plan").check({ force: true });
+        cy.contains(".avance-radio-opcion", /Hasta .*Semestre/).find("input").should("be.checked");
+        cy.get("#vista-avance").should("contain", "(Plan 2025)").and("contain", "Créditos totales: 22/450");
+        cy.contains(".avance-requisito-cabecera", "Matemática y Ciencias Experimentales").should("contain", "22/50");
     });
 
     it("descarta del avance proyectado materias que perdieron sus previas", () => {
@@ -1894,7 +2644,7 @@ describe("Avance", () => {
         cy.contains(".avance-radio-opcion", /Hasta .*Semestre/).find("input").check();
 
         cy.get("#vista-avance").should("contain", "Créditos totales: 0/450");
-        requisitoCurriculo(/^C.lculo DIVV$/).should("not.have.class", "cumplido");
+        requisitoCurriculo(/^Cálculo Diferencial e Integral en Varias Variables$/).should("not.have.class", "cumplido");
         cy.window().then((win) => {
             const planificacion = JSON.parse(win.localStorage.getItem("planificacionSemestres"));
             expect(planificacion[0].materias).to.deep.equal([]);
@@ -1934,8 +2684,8 @@ describe("Avance", () => {
         cy.contains(".avance-requisito", /Matem.tica/).within(() => {
             cy.contains("summary", /Materias de Matem.tica/).click();
             cy.contains("Materias ya hechas");
-            cy.contains(/C.lculo DIV/);
-            cy.contains("Materias disponibles");
+            cy.contains(/Cálculo Diferencial e Integral en una Variable/);
+            cy.contains("Materias pendientes del área");
         });
     });
 
@@ -1950,7 +2700,7 @@ describe("Avance", () => {
         cy.contains(".avance-requisito", /Matem.tica/).within(() => {
             cy.contains(".avance-requisito-creditos", "0/0");
             cy.contains("summary", /Materias de Matem.tica/).click();
-            cy.contains("Materias disponibles");
+            cy.contains("Materias pendientes del área");
         });
 
         cy.reload();

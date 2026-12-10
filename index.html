@@ -13,7 +13,7 @@
     <header>
 
         <div id="titulo-principal-container">
-            <h1 id="titulo-principal-texto">Materias | Créditos: 0</h1>
+            <h1 id="titulo-principal-texto">Cargando materias</h1>
             <div id="titulo-principal-checkbox-container">
                 <label for="input-ham" id="label-ham"><img src="icons/ham-resized.webp" alt="Menú" id="img-ham"></label>
                 <input type="checkbox" id="input-ham" onclick="toggleMenu()">
@@ -22,7 +22,7 @@
 
     </header>
 
-    <main>
+    <main inert>
 
         <nav id="navbar">
             <button onclick="verMaterias()" id="materias" class="navbar-boton activo">Materias</button>
@@ -61,12 +61,6 @@
 
                     <div id="popup-respuestas">
                         <div>
-                            <div class="titulo-respuesta">Sobre Lógica de Primer Orden</div>
-                            <div class="info-respuesta margen-inferior-20">
-                                Tengo pensada agregarla, así como todas las nuevas materias del Plan 2025. Sin embargo, todavía no he encontrado el Eva, ni el Programa, ni aparece en Bedelías. Yo las voy agregando a medida que esta información aparezca, para poder confirmar las previas, créditos, y más.
-                            </div>
-                        </div>
-                        <div>
                             <div class="titulo-respuesta">Sobre Créditos</div>
                             <div class="info-respuesta margen-inferior-20">
                                 Se pueden agregar y quitar créditos en la opción de "Ajustar créditos".
@@ -75,7 +69,7 @@
                         <div>
                             <div class="titulo-respuesta">Sobre Programación 1</div>
                             <div class="info-respuesta margen-inferior-20">
-                                Programación 1 dejó de dictarse este semestre. Sin embargo, ambos planes tuvieron la oportunidad de cursarla, por lo que aparece en ambos. Además, al exonerar Programación 1 se deshabilita Programación Imperativa, y viceversa. En todas las materias que aparece Programación 1 como previa, aparece junto a Programación Imperativa.
+                                Programación 1 dejó de dictarse este semestre. Sin embargo, ambos planes tuvieron la oportunidad de cursarla, por lo que aparece en ambos. Al exonerar Programación 1 se deshabilita Programación Imperativa, y viceversa. Las materias que exigen Programación 1 como previa también aceptan Programación Imperativa.
                             </div>
                         </div>
                         <div>
@@ -87,7 +81,7 @@
                         <div>
                             <div class="titulo-respuesta">Sobre Plan 2025</div>
                             <div class="info-respuesta margen-inferior-20">
-                                Al estar inscripto al Plan 1997, aquellas materias que son exclusivas del Plan 2025 no me aparecen, como "Introducción a la Computación". Creo que la mayoría van a ser de ambos planes, pero si falta alguna del Plan 2025 mándenla como sugerencia así la agrego. Voy a ir agregando materias del Plan 2025 que me aparezcan cuando se vaya publicando más información, como los programas y los Evas.
+                                Como soy del Plan 1997, aquellas materias que son exclusivas del Plan 2025 no me aparecen, como "Introducción a la Computación". Creo que la mayoría van a ser de ambos planes, pero si falta alguna del Plan 2025 mándenla como sugerencia así la agrego. Voy a ir agregando materias del Plan 2025 que me aparezcan cuando se vaya publicando más información, como los programas y los Evas.
                             </div>
                         </div>
                         <div>
@@ -172,7 +166,7 @@
             </div>
 
             <div id="seccion-aviso-materias" class="container-seccion-estatico aviso-avance">
-                Actualizado 04/12/2026. Utilizar como guía. Puede contener errores y está sujeto a cambios.
+                Actualizado 09/12/2026. Utilizar como guía. Puede contener errores y está sujeto a cambios.
             </div>
 
             <details id="seccion-informacion" class="container-seccion-estatico" open>
@@ -188,19 +182,15 @@
                     </div>
                     <div class="info">
                         <div class="bloque-azul"></div>
-                        Materia aprobada.
+                        Curso aprobado, sin créditos.
                     </div>
                     <div class="info">
                         <div class="bloque-verde"></div>
-                        Materia exonerada.
+                        Materia exonerada, con créditos.
                     </div>
                     <div class="info">
                         <img src="icons/asterisk-resized.webp" alt="Materia opcional" class="ex bloque">
                         <span>Materia opcional.</span>
-                    </div>
-                    <div class="info">
-                        <img src="icons/ex-resized.webp" alt="No aparece inscripción en Bedelías" class="ex bloque">
-                        <span>No aparece inscripción en Bedelías</span>
                     </div>
                 </div>
             </details>
@@ -263,7 +253,7 @@
             </div>
 
             <div id="seccion-aviso-avance" class="container-seccion-estatico aviso-avance">
-                Utilizar como guía. Puede contener errores y está sujeto a cambios. Actualmente solo plan 1997.
+                Utilizar como guía. Puede contener errores y está sujeto a cambios.
             </div>
 
             <div id="vista-avance" class="container-seccion-estatico">
@@ -299,7 +289,7 @@
     </main>
 
     <script src="./firebase-config.js?v=2"></script>
-    <script src="./app.js?v=5"></script>
+    <script src="./app.js?v=20"></script>
 
 </body>
 </html>

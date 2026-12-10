@@ -35,7 +35,7 @@ describe("Elección de copia académica", () => {
                 manejarCambioSesionFirebase({ uid: "prueba", email: "estudiante@example.org" })`);
         });
         cy.get("#firebase-decision-datos").should("be.visible");
-        cy.get("#firebase-estado").should("contain.text", "materias aprobadas o exoneradas");
+        cy.get("#firebase-estado").should("contain.text", "los cursos aprobados y las materias exoneradas");
     });
 
     it("carga la copia de la cuenta, mantiene la vista y recupera el progreso al recargar", () => {

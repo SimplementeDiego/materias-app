@@ -879,6 +879,34 @@ main {
     background-color: var(--color-panel-suave);
 }
 
+button.avance-requisito-grupo {
+    display: block;
+    width: 100%;
+    color: inherit;
+    text-align: start;
+    cursor: pointer;
+}
+
+button.avance-requisito-grupo:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+}
+
+.avance-requisito-grupo[aria-expanded] .avance-requisito-cabecera > :first-child::before {
+    content: "";
+    display: inline-block;
+    width: 0.5em;
+    height: 0.5em;
+    margin-inline-end: 0.65em;
+    border: solid currentColor;
+    border-width: 0 2px 2px 0;
+    transform: rotate(-45deg);
+}
+
+.avance-requisito-grupo[aria-expanded="true"] .avance-requisito-cabecera > :first-child::before {
+    transform: translateY(-0.15em) rotate(45deg);
+}
+
 .avance-subrequisitos {
     border-left: 2px solid var(--color-borde);
     margin-left: 14px;
@@ -904,6 +932,7 @@ main {
 }
 
 .avance-barra {
+    display: block;
     background-color: var(--color-borde);
     border-radius: 999px;
     height: 12px;
@@ -917,11 +946,13 @@ main {
 }
 
 .avance-barra-valor {
+    display: block;
     background-color: var(--color-activo);
     height: 100%;
 }
 
 .avance-requisito-detalle {
+    display: block;
     font-size: 0.9rem;
     margin-top: 6px;
 }
@@ -1156,12 +1187,6 @@ main {
 .titulo-popup {
     text-decoration: underline;
     margin: 5px;
-}
-
-.ex-mat {
-    height: 15px;
-    width: 15px;
-    margin-right: 5px;
 }
 
 #input-buscar-materia,

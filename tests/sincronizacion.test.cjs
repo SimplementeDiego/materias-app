@@ -45,7 +45,11 @@ function dispositivo(locales, remotos) {
   ejecutar(`
     firebaseDb = {};
     firebaseApi = api;
-    catalogo.forEach(({id}) => materiasPorNombre.set(id, {nombre: id}));
+    catalogo.forEach(datos => {
+      const materia = { nombre: datos.id };
+      actualizarMateriaDesdeJson(materia, datos);
+      materiasPorNombre.set(datos.id, materia);
+    });
     guardarMateriasNecesarias();
     openPopup = () => avisos.push("elegir");
     mostrarMensajeUsuario = texto => avisos.push(texto);
@@ -140,6 +144,25 @@ test("un dispositivo nuevo recupera la trayectoria, incluso si ya cambió de vis
   assert.equal(d.nube.escrituras, 0);
 });
 
+test("un curso antiguo de exoneración directa representa el mismo progreso al sincronizar", async () => {
+  const d = dispositivo(
+    { materiasAprobadas: ["CTS"], materiasExoneradas: ["CTS"] },
+    { materiasAprobadas: ["CTS", "GAL1"], materiasExoneradas: [] }
+  );
+  const baseAnterior = d.ejecutar("obtenerDatosAcademicos({})");
+  baseAnterior.materiasAprobadas = '["CTS"]';
+  d.memoria.set("firebaseUltimaCopia", JSON.stringify({ uid: cuenta.uid, firma: JSON.stringify(baseAnterior) }));
+
+  await d.ejecutar("manejarCambioSesionFirebase(cuenta)");
+  assert.deepEqual(d.avisos, []);
+  assert.equal(d.nube.escrituras, 0);
+  assert.equal(d.memoria.get("materiasAprobadas"), '["CTS","GAL1"]');
+  assert.equal(d.memoria.get("materiasExoneradas"), '["CTS"]');
+
+  await d.ejecutar('solicitarSincronizacionFirebase("guardar")');
+  assert.equal(d.nube.lecturas, 1);
+});
+
 test("cambiar los resultados del período, su semestre, créditos o el plan sí cambia la trayectoria", () => {
   const d = dispositivo({}, null);
   const firma = datos => d.ejecutar(`JSON.stringify(obtenerDatosAcademicos(${JSON.stringify(datos)}))`);
@@ -153,6 +176,22 @@ test("cambiar los resultados del período, su semestre, créditos o el plan sí 
     { ...base, FC: true }, { ...base, MI: true }, { ...base, materiasExoneradas: ["GAL1"] },
   ];
   cambios.forEach(datos => assert.notEqual(firma(datos), firma(base)));
+});
+
+test("una copia anterior con inscripciones conserva los cambios académicos al sincronizar", async () => {
+  const d = dispositivo({
+    materiasAprobadas: ["CDIV", "GAL1"], inscripcionesVigentes: '["curso:MI"]',
+  }, {
+    materiasAprobadas: ["GAL1"], inscripcionesVigentes: '["examen:MI"]',
+  });
+  const copiaAnterior = d.ejecutar('obtenerDatosAcademicos({ materiasAprobadas: ["GAL1"] })');
+  copiaAnterior.inscripcionesVigentes = '["examen:HMA"]';
+  d.memoria.set("firebaseUltimaCopia", JSON.stringify({ uid: cuenta.uid, firma: JSON.stringify(copiaAnterior) }));
+  await d.ejecutar("manejarCambioSesionFirebase(cuenta)");
+  assert.deepEqual(d.avisos, []);
+  assert.equal(d.nube.escrituras, 1);
+  assert.equal(d.nube.datos.materiasAprobadas, '["CDIV","GAL1"]');
+  assert.equal(d.nube.datos.inscripcionesVigentes, undefined);
 });
 
 test("cambiar de cuenta en el mismo dispositivo requiere elegir antes de transferir el progreso", async () => {

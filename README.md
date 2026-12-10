@@ -12,26 +12,27 @@ No es una herramienta oficial de la UdelaR. La información de avance se debe ut
 
    - Gris: no está habilitada.
    - Rojo: está habilitada para cursar.
-   - Celeste: está aprobada.
-   - Verde: está exonerada.
+   - Celeste: curso aprobado, sin créditos.
+   - Verde: materia exonerada, con créditos.
 
-2. Dar clic a una materia habilitada la marca como aprobada. Darle clic nuevamente la marca como exonerada, y un tercer clic vuelve al estado inicial.
+2. En una materia habilitada, cada clic avanza al siguiente estado. Si se puede aprobar el curso por separado, el primer clic registra el curso aprobado y el segundo marca la materia como exonerada. En las demás materias, el primer clic marca la materia como exonerada. Un clic en una materia verde vuelve al estado inicial.
 3. Dar clic a una materia deshabilitada abre sus previas. Mantener el clic o tap apretado en cualquier materia abre toda su información.
 4. La ventana de una materia permite ver sus previas, de qué materias es previa, el EVA, el programa y las áreas a las que aporta créditos.
 5. Dar clic al nombre de un área dentro de esa ventana muestra las materias asociadas a esa área.
-6. Los créditos se actualizan al exonerar materias o cambiar su estado.
+6. Los créditos se suman al marcar una materia como exonerada y se descuentan al desmarcarla.
 7. Se pueden buscar materias por nombre o sigla, y filtrarlas por semestre, calidad de libre o área de créditos.
 8. Se puede elegir entre el Plan 1997 y el Plan 2025, mostrar u ocultar Matemática Inicial y mostrar u ocultar materias opcionales.
-9. Las materias opcionales y las que no muestran inscripción en Bedelías tienen un indicador propio.
+9. Las materias opcionales tienen un indicador propio.
 10. La página tiene modo oscuro.
 
 ### Planificación
 
 1. La vista **Planificar** permite armar una planificación por semestres y períodos de exámenes.
-2. Se puede empezar desde el estado actual de las materias o planificar desde cero, eligiendo las materias que se quieren tomar como exoneradas al inicio.
+2. Se puede empezar desde el estado actual de las materias o planificar desde cero, eligiendo las materias que ya se dan por exoneradas al inicio.
 3. Cada período se puede renombrar, cambiar entre semestre impar, semestre par o período de exámenes, y eliminar cuando ya no sea necesario.
 4. La página muestra qué materias estarían habilitadas en cada período según las previas y los resultados elegidos en períodos anteriores.
-5. Para cada materia planificada se puede indicar si se piensa aprobar el curso o exonerarla. En los períodos de exámenes se puede indicar si se aprueba el examen.
+5. Cada semestre ofrece los resultados que admite la materia. En los períodos de exámenes aparecen las materias con examen que se pueden rendir libres o cuyo curso ya se ganó. Los créditos se cuentan una sola vez, al marcar la materia como exonerada.
+   Cuando Bedelías todavía no publica las previas de una materia para el Plan 2025, se usan las del Plan 1997 como referencia. La ficha identifica ese plan.
 6. Se pueden mostrar u ocultar materias opcionales y materias que normalmente no se dictan en ese semestre.
 7. Cada período muestra un resumen de las materias, los créditos planificados y el total acumulado.
 8. Si la planificación usa el estado actual, el primer período se puede aplicar al progreso real cuando termine.
@@ -43,16 +44,14 @@ No es una herramienta oficial de la UdelaR. La información de avance se debe ut
 3. Se puede mostrar todo o únicamente los requisitos que todavía faltan.
 4. También se puede proyectar el avance hasta cualquiera de los períodos agregados en la planificación.
 
-Actualmente esta vista calcula los requisitos del Plan 1997. Se debe utilizar como guía, porque puede contener errores y está sujeta a cambios.
-
-La información del Plan 2025 todavía puede estar incompleta porque se actualiza a medida que se publican los programas, los EVA y las materias del plan.
+Avance utiliza el plan seleccionado. Para el Plan 2025 muestra los mínimos publicados de Ingeniería o de Analista en Montevideo. Los créditos con un valor publicado en Bedelías o en la trayectoria de Montevideo cuentan en el total. Las materias con área identificada también cuentan para el mínimo de esa área. Si una materia exonerada todavía no tiene créditos publicados para el Plan 2025, queda pendiente de cómputo. El listado de requisitos curriculares se actualiza a medida que la carrera confirma las unidades requeridas. [Plan 2025](https://www.fing.edu.uy/sites/default/files/diario-oficial-plan-estudio-ingenieria-en-computacion.pdf) y [trayectoria de Montevideo](https://eva.fing.edu.uy/mod/resource/view.php?id=72912).
 
 ### Guardado de datos
 
-1. El progreso, la planificación, los créditos ajustados, los filtros y la configuración se guardan en `localStorage`, por lo que se mantienen al recargar la página.
+1. El progreso, la planificación, los créditos ajustados y la configuración se mantienen al recargar la página. En Materias se conserva el semestre seleccionado. La búsqueda queda vacía y el filtro de área vuelve a «Todas».
 2. **Copiar datos** genera un respaldo en formato JSON y lo copia al portapapeles.
-3. **Cargar datos** permite restaurar ese respaldo. Antes de cambiar el estado actual, la página valida el JSON completo. Si encuentra un error no carga nada, y también verifica que toda materia exonerada figure como aprobada.
-4. **Cuenta (Opcional)** permite crear una cuenta con email y contraseña para sincronizar las materias aprobadas y exoneradas, la planificación, los ajustes de créditos y la configuración del plan de estudios. Cada dispositivo recuerda su vista, tema, filtros y períodos desplegados.
+3. **Cargar datos** permite restaurar ese respaldo. La página valida el JSON completo y conserva el estado actual si encuentra un error. En el formato del respaldo, los códigos de `materiasExoneradas` también deben figurar en `materiasAprobadas`.
+4. **Cuenta (Opcional)** permite crear una cuenta con email y contraseña para sincronizar los cursos aprobados, las materias exoneradas, la planificación, los ajustes de créditos y la configuración del plan de estudios. Cada dispositivo recuerda la vista, el tema, el semestre seleccionado y los períodos desplegados.
 5. Si una sola copia cambió desde la última sincronización, se actualiza la otra automáticamente. Si el dispositivo y la cuenta tienen cambios académicos distintos, la página indica qué difiere y permite elegir la copia que se quiere conservar.
 6. También se puede cerrar sesión o pedir un email para cambiar la contraseña.
 
