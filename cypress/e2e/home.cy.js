@@ -606,6 +606,18 @@ describe("Configuracion y filtros", () => {
         });
     });
 
+    it("muestra el aviso en las materias que dejaron de dictarse", () => {
+        const aviso = 'img[src="icons/ex-resized.webp"]';
+        cy.contains("#seccion-informacion .info", "La materia dejó de dictarse.").find(aviso).should("be.visible");
+        cy.get("#MD1, #P1").each(($materia) => {
+            cy.wrap($materia).find(aviso).should("have.attr", "alt", "Dejó de dictarse.");
+        });
+        cy.get("#PI, #P2, #EDA").find(aviso).should("not.exist");
+        cy.get('label[for="mi-toggle-plan"]').click();
+        cy.get("#P1").find(aviso).should("exist");
+        cy.get("#FC").find(aviso).should("not.exist");
+    });
+
     it("activa y desactiva plan 2025", () => {
         cy.get('label[for="mi-toggle-plan"]').click();
         cy.get("#mi-toggle-plan").should("be.checked");

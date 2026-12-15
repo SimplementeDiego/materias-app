@@ -534,6 +534,12 @@ main {
     margin-left: 10px;
 }
 
+.ex-mat {
+    height: 15px;
+    width: 15px;
+    margin-right: 5px;
+}
+
 .container-item-config {
     display: flex;
     align-items: center;

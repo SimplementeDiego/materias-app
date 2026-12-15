@@ -4056,6 +4056,14 @@ function crearBotonesMaterias(){
     button.textContent = textoBotonMateria(materia);
     button.id = materia.nombre;
 
+    if (materia.dejoDeDictarse) {
+      const aviso = document.createElement("img");
+      aviso.src = "icons/ex-resized.webp";
+      aviso.alt = "Dejó de dictarse.";
+      aviso.className = "ex-mat";
+      button.prepend(aviso);
+    }
+
     button.onclick = function() {
       seScrolleo = false;
       this.mouseIsDown = false;
