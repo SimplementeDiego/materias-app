@@ -509,7 +509,7 @@ function guardarMateriasNecesarias() {
 }
 
 async function cargarMateriasDesdeJson() {
-  const response = await fetch("./materias.json?v=19");
+  const response = await fetch("./materias.json?v=22");
   const materiasJson = await response.json();
   materiasPorNombre.clear();
   materiasJson.forEach((datos) => {

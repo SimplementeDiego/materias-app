@@ -4885,6 +4885,154 @@
     ]
   },
   {
+    "id": "IPAM",
+    "evaluacion": "soloCurso",
+    "nombreCompleto": "Iniciación a la Producción Audiovisual y Multimedia",
+    "aliasBusqueda": "2040 OpenFING",
+    "creditos": 6,
+    "creditosPorArea": [
+      {
+        "area": "creditosEnOpcionales",
+        "creditos": 6
+      }
+    ],
+    "reglaHabilitacion": null,
+    "semestre": "ambos",
+    "obligatoriaIngenieria1997": false,
+    "obligatoriaAnalista1997": false,
+    "obligatoriaIngenieria2025": false,
+    "obligatoriaAnalista2025": false,
+    "esLibre": false,
+    "informacion": [
+      {
+        "nombre": "Eva",
+        "valor": "https://eva.fing.edu.uy/course/view.php?id=940"
+      },
+      {
+        "nombre": "Programa",
+        "valor": "https://eva.fing.edu.uy/pluginfile.php/57536/mod_resource/content/2/TallerOpenFING.pdf"
+      }
+    ]
+  },
+  {
+    "id": "VISCO",
+    "evaluacion": "soloCurso",
+    "nombreCompleto": "Visión por Computadora",
+    "aliasBusqueda": "5865 VPC",
+    "creditos": 10,
+    "creditosPorArea": [
+      {
+        "area": "creditosEnIAYR",
+        "creditos": 10
+      }
+    ],
+    "reglaHabilitacion": {
+      "tipo": "todas",
+      "reglas": [
+        {
+          "tipo": "materiaExonerada",
+          "materia": "GAL2"
+        },
+        {
+          "tipo": "materiaExonerada",
+          "materia": "PYE"
+        },
+        {
+          "tipo": "materiaAprobada",
+          "materia": "P2"
+        },
+        {
+          "tipo": "materiaExonerada",
+          "materia": "CDIV"
+        }
+      ]
+    },
+    "semestre": "segundo",
+    "obligatoriaIngenieria1997": false,
+    "obligatoriaAnalista1997": false,
+    "obligatoriaIngenieria2025": false,
+    "obligatoriaAnalista2025": false,
+    "esLibre": false,
+    "informacion": [
+      {
+        "nombre": "Eva",
+        "valor": "https://eva.fing.edu.uy/course/view.php?id=1960"
+      },
+      {
+        "nombre": "Programa",
+        "valor": "https://www.fing.edu.uy/sites/default/files/2025-06/vision-por-comp-2025.pdf"
+      }
+    ]
+  },
+  {
+    "id": "TDJ",
+    "evaluacion": "cursoYExamen",
+    "nombreCompleto": "Teoría de Juegos",
+    "aliasBusqueda": "D87",
+    "creditos": 6,
+    "creditosPorArea": [
+      {
+        "area": "creditosEnM",
+        "creditos": 6
+      }
+    ],
+    "reglaHabilitacion": {
+      "tipo": "materiaExonerada",
+      "materia": "PYE"
+    },
+    "semestre": "segundo",
+    "obligatoriaIngenieria1997": false,
+    "obligatoriaAnalista1997": false,
+    "obligatoriaIngenieria2025": false,
+    "obligatoriaAnalista2025": false,
+    "esLibre": true,
+    "informacion": [
+      {
+        "nombre": "Eva",
+        "valor": "https://eva.fcs.udelar.edu.uy/course/view.php?id=791"
+      },
+      {
+        "nombre": "Programa",
+        "valor": "https://drive.google.com/file/d/1nSMOAZDlPyBhK9VsUQzd1wjbcZ1KTI8G/view"
+      }
+    ]
+  },
+  {
+    "id": "INGC",
+    "evaluacion": "cursoYExamen",
+    "nombreCompleto": "Inglés Científico",
+    "aliasBusqueda": "816EU",
+    "creditos": 4,
+    "creditosPorArea": [
+      {
+        "area": "creditosEnOpcionales",
+        "creditos": 4
+      }
+    ],
+    "reglaHabilitacion": null,
+    "reglaExamen": null,
+    "semestre": "ambos",
+    "obligatoriaIngenieria1997": false,
+    "obligatoriaAnalista1997": false,
+    "obligatoriaIngenieria2025": false,
+    "obligatoriaAnalista2025": false,
+    "esLibre": false,
+    "informacion": [
+      {
+        "nombre": "Eva básico",
+        "valor": "https://moodle3.fq.edu.uy/course/view.php?id=111"
+      },
+      {
+        "nombre": "Eva intermedio",
+        "valor": "https://moodle3.fq.edu.uy/course/view.php?id=110"
+      },
+      {
+        "nombre": "Programa",
+        "valor": "https://www.fq.edu.uy/sites/default/files/sites/all/themes/professional_theme/images/Ingles%202025.pdf"
+      }
+    ]
+  },
+  {
     "id": "EDA",
     "evaluacion": "cursoYExamen",
     "nombreCompleto": "Estructuras de Datos y Algoritmos",
