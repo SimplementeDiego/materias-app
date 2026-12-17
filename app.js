@@ -2802,14 +2802,6 @@ function crearGruposCreditos1997(requisitos) {
   const filasBasicoTecnologicas = obtenerMinimosAreasBasicoTecnologicas(requisitos).map((requisito) => (
     crearFilaRequisitoAvance(requisito.nombre, creditosBloque[requisito.area], requisito.requerido, requisito.area)
   ));
-  if (Number.isFinite(requisitos.adicionalesBasicoTecnologicas)) {
-    filasBasicoTecnologicas.push(crearFilaRequisitoAvance(
-      "Asignaturas del grupo: optativas o necesarias",
-      calcularCreditosAdicionalesBasicoTecnologicas(requisitos),
-      requisitos.adicionalesBasicoTecnologicas
-    ));
-  }
-
   const gruposCreditos = [
     crearGrupoRequisitosAvance(
       "basicas",
